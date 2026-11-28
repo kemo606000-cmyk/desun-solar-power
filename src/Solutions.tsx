@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Art } from "./art";
 import { PROJECTS, SOLUTIONS, SOLUTION_CATEGORIES } from "./data";
 import { IconChevronRight, IconPin, IconSearch, IconX, IconMail } from "./icons";
@@ -11,18 +11,18 @@ function ActionIcon({ type }: { type: "whatsapp" | "calendar" }) {
 }
 
 const solutionCards = [
-  { category: "Solar Systems", title: "Solar Systems", image: "./assets/solutions-hero.png", id: "on-grid", does: "Generate clean electricity", for: "Homes / Hotels / Factories", get: "Design / Installation / Monitoring / O&M" },
-  { category: "Energy Storage", title: "Energy Storage", image: "./assets/solution-storage.png", id: "energy-storage", does: "Store energy for independence", for: "Homes / Commercial / Industry", get: "Integration / Installation / Monitoring" },
-  { category: "Solar Lighting", title: "Solar Lighting", image: "./assets/solution-lighting.png", id: "streetlight-integrated", does: "Light safer, greener communities", for: "Streets / Parks / Developments", get: "Design / Supply / Installation / Maintenance" },
-  { category: "Engineering Services", title: "Engineering Services", image: "./assets/solution-engineering.png", id: "engineering-consultation", does: "Turn concepts into reliable systems", for: "New builds / Existing facilities", get: "Feasibility / Design / Procurement / O&M" },
+  { category: "Solar Systems", title: "Solar Systems", image: "/assets/solutions-hero.png", id: "on-grid", does: "Generate clean electricity", for: "Homes / Hotels / Factories", get: "Design / Installation / Monitoring / O&M" },
+  { category: "Energy Storage", title: "Energy Storage", image: "/assets/solution-storage.png", id: "energy-storage", does: "Store energy for independence", for: "Homes / Commercial / Industry", get: "Integration / Installation / Monitoring" },
+  { category: "Solar Lighting", title: "Solar Lighting", image: "/assets/solution-lighting.png", id: "streetlight-integrated", does: "Light safer, greener communities", for: "Streets / Parks / Developments", get: "Design / Supply / Installation / Maintenance" },
+  { category: "Engineering Services", title: "Engineering Services", image: "/assets/solution-engineering.png", id: "engineering-consultation", does: "Turn concepts into reliable systems", for: "New builds / Existing facilities", get: "Feasibility / Design / Procurement / O&M" },
 ] as const;
 
 const industries = [
-  { title: "Residential", sub: "Solar for Homes", image: "./assets/desun-solar-savings.png" },
-  { title: "Commercial", sub: "Hotels / Offices / Retail", image: "./assets/desun-plaza-al-salam.png" },
-  { title: "Industrial", sub: "Factories / Plants", image: "./assets/solution-storage.png" },
-  { title: "Government", sub: "Public Infrastructure", image: "./assets/solutions-hero.png" },
-  { title: "Agriculture", sub: "Farms / Irrigation", image: "./assets/desun-home-hero.png" },
+  { title: "Residential", sub: "Solar for Homes", image: "/assets/desun-solar-savings.png" },
+  { title: "Commercial", sub: "Hotels / Offices / Retail", image: "/assets/desun-plaza-al-salam.png" },
+  { title: "Industrial", sub: "Factories / Plants", image: "/assets/solution-storage.png" },
+  { title: "Government", sub: "Public Infrastructure", image: "/assets/solutions-hero.png" },
+  { title: "Agriculture", sub: "Farms / Irrigation", image: "/assets/desun-home-hero.png" },
 ] as const;
 
 export function SolutionsScreen() {
@@ -32,7 +32,7 @@ export function SolutionsScreen() {
   const [q, setQ] = useState("");
   const [showAll, setShowAll] = useState(false);
 
-  useEffect(() => { document.title = "Solar Solutions — DESUN Solar Power Egypt"; }, []);
+  useEffect(() => { document.title = "Solar Solutions â€” DESUN Solar Power Egypt"; }, []);
 
   const shown = useMemo(() => solutionCards.filter((card) => {
     const matchesCat = cat === "All" || card.category === cat;
@@ -50,7 +50,7 @@ export function SolutionsScreen() {
       </header>
 
       <section className="desun-solutions__hero">
-        <img className="desun-solutions__hero-image" src="./assets/solutions-hero.png" alt="Solar engineer at a commercial solar installation" />
+        <img className="desun-solutions__hero-image" src="/assets/solutions-hero.png" alt="Solar engineer at a commercial solar installation" />
         <div className="desun-solutions__hero-overlay" />
         <div className="desun-solutions__hero-content"><span>SOLAR SOLUTIONS</span><h2>Built for a<br />Brighter Egypt</h2><p>Complete solar and energy solutions for homes, businesses and industries across Egypt.</p><button type="button" onClick={() => document.querySelector<HTMLInputElement>(".desun-solutions__search input")?.focus()}>Find Your Solution <IconChevronRight size={17} /></button></div>
       </section>
@@ -70,7 +70,7 @@ export function SolutionsScreen() {
 
         <section className="desun-solutions__approach"><div className="desun-solutions__section-head"><div><h2>Our Approach</h2><p>From Consultation to Clean Energy</p></div><button type="button" onClick={() => nav.navigate({ name: "services" })}>Learn more <IconChevronRight size={15} /></button></div><div className="desun-solutions__process">{[["1", "Consult", "Understand your needs"], ["2", "Design", "Create the best fit"], ["3", "Implement", "Professional installation"], ["4", "Support", "Ongoing maintenance"]].map(([number, title, body], index) => <div className="desun-solutions__process-step" key={title}><strong>{number}</strong><div><b>{title}</b><span>{body}</span></div>{index < 3 && <IconChevronRight size={15} />}</div>)}</div></section>
 
-        <section className="desun-solutions__consultation"><img src="./assets/solution-engineering.png" alt="" /><div><span>READY TO START?</span><h2>Get a Free Consultation</h2><p>Let our experts help you find the right solution.</p></div><button type="button" onClick={() => nav.navigate({ name: "consultation" })}>Request Consultation <IconChevronRight size={17} /></button></section>
+        <section className="desun-solutions__consultation"><img src="/assets/solution-engineering.png" alt="" /><div><span>READY TO START?</span><h2>Get a Free Consultation</h2><p>Let our experts help you find the right solution.</p></div><button type="button" onClick={() => nav.navigate({ name: "consultation" })}>Request Consultation <IconChevronRight size={17} /></button></section>
       </>}
 
       <div className="desun-solutions__sticky-actions"><button type="button" className="desun-solutions__whatsapp" onClick={() => toast("WhatsApp")}><ActionIcon type="whatsapp" /> WhatsApp</button><button type="button" className="desun-solutions__request" onClick={() => nav.navigate({ name: "consultation" })}><ActionIcon type="calendar" /> Request Consultation</button></div>
@@ -95,7 +95,7 @@ export function SolutionDetailScreen({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
-    if (s) document.title = `${s.title} — DESUN Solar Power Egypt`;
+    if (s) document.title = `${s.title} â€” DESUN Solar Power Egypt`;
   }, [s]);
 
   if (!s) {
@@ -196,7 +196,7 @@ export function SolutionDetailScreen({ id }: { id: string }) {
 
           <Block title="Why DESUN">
             <p className="t-body">
-              Every DESUN system is engineered, documented and monitored by our own team — from the first
+              Every DESUN system is engineered, documented and monitored by our own team â€” from the first
               site survey through commissioning and long-term operation & maintenance.
             </p>
           </Block>
@@ -233,7 +233,7 @@ export function SolutionDetailScreen({ id }: { id: string }) {
               className="btn btn-outline mt-2"
               onClick={() => {
                 window.location.href = `mailto:desun.solar.eg@gmail.com?subject=${encodeURIComponent("Inquiry: " + s.title)}`;
-                toast("Opening your mail app…");
+                toast("Opening your mail appâ€¦");
               }}
             >
               <IconMail size={17} /> Contact DESUN
@@ -253,3 +253,4 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
     </section>
   );
 }
+
