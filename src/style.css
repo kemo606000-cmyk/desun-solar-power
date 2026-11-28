@@ -1,5 +1,5 @@
-/* ============================================================
-   DESUN Solar Power Egypt — Design System
+﻿/* ============================================================
+   DESUN Solar Power Egypt â€” Design System
    ============================================================ */
 
 :root {
@@ -646,7 +646,7 @@ p { margin: 0; }
 @keyframes screenin { from { opacity: 0; transform: translateX(24px); } }
 .hidden { display: none !important; }
 /* ============================================================
-   DESUN Solar Savings Calculator — mobile app screen
+   DESUN Solar Savings Calculator â€” mobile app screen
    Designed as an app tool, not a website recreation.
    ============================================================ */
 
@@ -1265,7 +1265,7 @@ p { margin: 0; }
   font-weight: 600;
 }
 /* ============================================================
-   DESUN PROJECTS — FINAL REFERENCE STYLING
+   DESUN PROJECTS â€” FINAL REFERENCE STYLING
    ============================================================ */
 
 /* Projects screen */
@@ -1515,7 +1515,7 @@ p { margin: 0; }
 }
 
 /* ============================================================
-   ACROSS EGYPT — final image-backed block
+   ACROSS EGYPT â€” final image-backed block
    Put this image in: public/desun-egypt-projects-map.png
    ============================================================ */
 .desun-projects__impact {
@@ -1894,7 +1894,7 @@ p { margin: 0; }
 }
 
 /* ============================================================
-   DESUN MONITOR — premium reference implementation
+   DESUN MONITOR â€” premium reference implementation
    ============================================================ */
 
 .monitor-screen {
@@ -2690,7 +2690,7 @@ p { margin: 0; }
 }
 
 /* ============================================================
-   DESUN MONITOR — premium reference implementation
+   DESUN MONITOR â€” premium reference implementation
    ============================================================ */
 
 .monitor-screen {
@@ -3486,7 +3486,7 @@ p { margin: 0; }
 }
 
 /* ============================================================
-   FINAL REFERENCE POLISH — KPI + SYSTEM PERFORMANCE
+   FINAL REFERENCE POLISH â€” KPI + SYSTEM PERFORMANCE
    ============================================================ */
 .monitor-kpi-grid {
   gap: 10px !important;
@@ -3747,7 +3747,7 @@ p { margin: 0; }
 }
 
 /* ============================================================
-   DESUN SOLUTIONS — reference-aligned mobile solution explorer
+   DESUN SOLUTIONS â€” reference-aligned mobile solution explorer
    Scoped exclusively to SolutionsScreen.
    ============================================================ */
 
@@ -3785,7 +3785,7 @@ p { margin: 0; }
 @media (min-width: 500px) { .desun-solutions__sticky-actions { max-width: 430px; } }
 
 /* ============================================================
-   DESUN HOME — premium mobile homepage
+   DESUN HOME â€” premium mobile homepage
    Scoped to HomeScreen so existing screens retain their styles.
    ============================================================ */
 
@@ -3874,7 +3874,7 @@ p { margin: 0; }
 
 .desun-home__hero-image {
   z-index: -2;
-  background: url("./assets/desun-home-hero.png") 58% center / cover no-repeat;
+  background: url("/assets/desun-home-hero.png") 58% center / cover no-repeat;
 }
 
 .desun-home__hero-overlay {
@@ -4007,7 +4007,7 @@ p { margin: 0; }
 .desun-home__quick-title { display: block; color: #102b50; font-size: 10.4px; line-height: 1.35; font-weight: 720; text-align: center; }
 
 .desun-home__impact { position: relative; min-height: 150px; overflow: hidden; color: #fff; }
-.desun-home__impact-image { background: url("./assets/desun-impact.png") center / cover no-repeat; }
+.desun-home__impact-image { background: url("/assets/desun-impact.png") center / cover no-repeat; }
 .desun-home__impact-overlay { background: linear-gradient(90deg, rgba(3, 27, 55, .82), rgba(5, 31, 59, .6)), rgba(5, 27, 50, .18); }
 .desun-home__impact-content { position: relative; z-index: 1; padding: 20px 19px 19px; }
 .desun-home__impact h2 { color: rgba(255, 255, 255, .84); }
@@ -4018,12 +4018,12 @@ p { margin: 0; }
 
 .desun-home__section--featured { padding-top: 1px; }
 .desun-home__featured-project { position: relative; display: block; width: 100%; min-height: 225px; overflow: hidden; border: 0; padding: 0; color: #fff; background: #153556; font-family: var(--font); text-align: left; cursor: pointer; }
-.desun-home__featured-image { background: url("./assets/desun-plaza-al-salam.png") center / cover no-repeat; }.desun-home__featured-overlay { background: linear-gradient(90deg, rgba(2, 22, 43, .78) 0%, rgba(2, 22, 43, .3) 68%), linear-gradient(0deg, rgba(2, 19, 38, .66), transparent 60%); }
+.desun-home__featured-image { background: url("/assets/desun-plaza-al-salam.png") center / cover no-repeat; }.desun-home__featured-overlay { background: linear-gradient(90deg, rgba(2, 22, 43, .78) 0%, rgba(2, 22, 43, .3) 68%), linear-gradient(0deg, rgba(2, 19, 38, .66), transparent 60%); }
 .desun-home__featured-content { position: relative; z-index: 1; min-height: 225px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 21px 19px 20px; }
 .desun-home__featured-content h3 { margin: 0; font-size: 22px; line-height: 1.04; font-weight: 780; letter-spacing: -.04em; }.desun-home__project-location { display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; font-size: 12px; }.desun-home__featured-content p { display: inline-flex; align-items: center; gap: 11px; margin: 18px 0 0; font-size: 13px; }.desun-home__featured-content p i { width: 1px; height: 15px; background: rgba(255,255,255,.55); }
 .desun-home__case-study { gap: 4px; margin-top: 15px; padding: 0 0 5px; border-bottom: 1px solid rgba(255,255,255,.78); font-size: 12px; font-weight: 700; }
 
-.desun-home__savings { position: relative; min-height: 207px; overflow: hidden; background: #f7fbff; }.desun-home__savings-image { position: absolute; inset: 0 0 0 43%; background: url("./assets/desun-solar-savings.png") center / cover no-repeat; }.desun-home__savings-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, #f7fbff 0%, rgba(247,251,255,.86) 22%, rgba(247,251,255,0) 72%); }.desun-home__savings-copy { position: relative; z-index: 1; width: 65%; padding: 22px 3px 19px 19px; }.desun-home__saving-eyebrow { color: #62809f; }.desun-home__savings-copy h2 { margin: 9px 0 0; color: #0c2d55; font-size: 22px; line-height: 1.04; letter-spacing: -.045em; }.desun-home__savings-copy p { max-width: 218px; margin: 9px 0 0; color: #375a7f; font-size: 12px; line-height: 1.38; }.desun-home__saving-link { gap: 4px; margin-top: 14px; padding: 0 0 5px; border: 0; border-bottom: 1px solid #076ce8; color: #076ce8; background: transparent; font: 730 12px/1 var(--font); cursor: pointer; }.desun-home__savings-benefits { position: absolute; z-index: 2; right: 12px; bottom: 14px; margin: 0; color: #fff; font-size: 10px; line-height: 1.5; font-style: italic; font-weight: 700; text-align: right; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+.desun-home__savings { position: relative; min-height: 207px; overflow: hidden; background: #f7fbff; }.desun-home__savings-image { position: absolute; inset: 0 0 0 43%; background: url("/assets/desun-solar-savings.png") center / cover no-repeat; }.desun-home__savings-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, #f7fbff 0%, rgba(247,251,255,.86) 22%, rgba(247,251,255,0) 72%); }.desun-home__savings-copy { position: relative; z-index: 1; width: 65%; padding: 22px 3px 19px 19px; }.desun-home__saving-eyebrow { color: #62809f; }.desun-home__savings-copy h2 { margin: 9px 0 0; color: #0c2d55; font-size: 22px; line-height: 1.04; letter-spacing: -.045em; }.desun-home__savings-copy p { max-width: 218px; margin: 9px 0 0; color: #375a7f; font-size: 12px; line-height: 1.38; }.desun-home__saving-link { gap: 4px; margin-top: 14px; padding: 0 0 5px; border: 0; border-bottom: 1px solid #076ce8; color: #076ce8; background: transparent; font: 730 12px/1 var(--font); cursor: pointer; }.desun-home__savings-benefits { position: absolute; z-index: 2; right: 12px; bottom: 14px; margin: 0; color: #fff; font-size: 10px; line-height: 1.5; font-style: italic; font-weight: 700; text-align: right; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
 
 .desun-home__why { padding: 23px 19px 22px; background: #fff; }.desun-home__why-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }.desun-home__why-heading > span { color: #587592; }.desun-home__why-heading p { margin: 0; color: #29496c; font-size: 11px; line-height: 1.25; text-align: right; }.desun-home__why-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 19px; }.desun-home__why-item { min-width: 0; min-height: 52px; padding: 0 5px; border: 0; border-right: 1px solid #d7e1eb; background: transparent; color: #112e53; font: 720 9.5px/1.22 var(--font); cursor: pointer; text-align: center; }.desun-home__why-item:first-child { padding-left: 0; }.desun-home__why-item:last-child { padding-right: 0; border-right: 0; }.desun-home__why-item span { display: inline; }
 
@@ -4045,7 +4045,7 @@ p { margin: 0; }
   }
 }
 /* ============================================================
-   DESUN MONITOR — exact visual pass for supplied reference
+   DESUN MONITOR â€” exact visual pass for supplied reference
    ============================================================ */
 .monitor-screen {
   background: #F4F8FC !important;
@@ -4284,7 +4284,7 @@ p { margin: 0; }
 }
 
 /* ============================================================
-   DESUN MONITOR — FINAL 3D / LIVE VISUAL PASS
+   DESUN MONITOR â€” FINAL 3D / LIVE VISUAL PASS
    This block intentionally comes last so it overrides earlier
    Monitor styles without changing the rest of the app design.
    ============================================================ */
@@ -4559,7 +4559,7 @@ p { margin: 0; }
 
 
 /* ============================================================
-   DESUN MONITOR — PERFORMANCE / CSS 3D PASS
+   DESUN MONITOR â€” PERFORMANCE / CSS 3D PASS
    ============================================================ */
 
 .monitor-screen {
@@ -4858,7 +4858,7 @@ p { margin: 0; }
   .monitor-inverter-dot { animation:none !important; }
 }
 /* ================================================================
-   DESUN MONITOR PRO — Three.js hero + Android-friendly scrolling
+   DESUN MONITOR PRO â€” Three.js hero + Android-friendly scrolling
    ================================================================ */
 .monitor-screen {
   min-height: 100dvh;
@@ -5042,3 +5042,4 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .monitor-status-dot--pulse { animation: none !important; }
 }
+
