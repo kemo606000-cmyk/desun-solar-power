@@ -1,0 +1,779 @@
+/* ============================================================
+   DESUN HOME — Premium mobile app
+   Visual reference: approved DESUN Home concept
+   ============================================================ */
+
+.desun-home {
+  --desun-navy: #10294b;
+  --desun-blue: #176fe0;
+  --desun-light: #f5f8fc;
+  --desun-muted: #667b95;
+  background: var(--desun-light);
+  color: var(--desun-navy);
+  padding-bottom: 158px;
+  overflow-x: hidden;
+}
+
+.desun-home__header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #fff;
+  position: relative;
+  z-index: 10;
+}
+
+.desun-home__header-spacer {
+  flex: 1;
+}
+
+.desun-home__language {
+  border: 0;
+  background: transparent;
+  padding: 6px 3px;
+  color: #17365e;
+  font: 600 11px/1 var(--font);
+  cursor: pointer;
+}
+
+.desun-home__language span {
+  margin-left: 3px;
+  font-size: 14px;
+}
+
+.desun-home__notification {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--desun-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.desun-home__notification-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  top: 6px;
+  right: 6px;
+  background: #ef4f5f;
+  border: 1.5px solid #fff;
+}
+
+/* Hero */
+.desun-home__hero {
+  min-height: 578px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #dfe9f0;
+}
+
+.desun-home__hero-image {
+  position: absolute;
+  inset: 0;
+  background-image: url("/desun-home-hero.jpg");
+  background-size: cover;
+  background-position: 60% 48%;
+  transform: scale(1.015);
+}
+
+.desun-home__hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,.98) 0%,
+      rgba(255,255,255,.90) 15%,
+      rgba(255,255,255,.64) 38%,
+      rgba(255,255,255,.08) 64%,
+      rgba(5,30,59,.12) 100%
+    );
+}
+
+.desun-home__hero-copy {
+  position: relative;
+  z-index: 2;
+  min-height: 578px;
+  padding: 42px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.desun-home__eyebrow {
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.7;
+  letter-spacing: .22em;
+  color: #637994;
+}
+
+.desun-home__hero h1 {
+  margin: 14px 0 0;
+  max-width: 310px;
+  color: #10294b;
+  font-size: 36px;
+  line-height: .98;
+  font-weight: 430;
+  letter-spacing: -.055em;
+}
+
+.desun-home__hero h1 strong {
+  font-weight: 800;
+}
+
+.desun-home__hero p {
+  margin: 15px 0 0;
+  max-width: 275px;
+  color: #385573;
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+
+.desun-home__primary {
+  margin-top: 18px;
+  min-height: 50px;
+  padding: 0 21px;
+  border: 0;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #0f68e8, #237ee8);
+  box-shadow: 0 10px 24px rgba(23,111,224,.24);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 14px/1 var(--font);
+  cursor: pointer;
+}
+
+.desun-home__hero-link {
+  margin-top: 15px;
+  padding: 4px 0 6px;
+  border: 0;
+  border-bottom: 1px solid rgba(23,105,190,.45);
+  background: transparent;
+  color: #163c67;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 12px/1 var(--font);
+  cursor: pointer;
+}
+
+.desun-home__hero-mark {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #71869e;
+  font-size: 9px;
+}
+
+.desun-home__hero-mark i {
+  width: 18px;
+  height: 3px;
+  border-radius: 5px;
+  background: #c5d3e1;
+}
+
+.desun-home__hero-mark i:first-of-type {
+  width: 20px;
+  background: #0e6fe3;
+}
+
+.desun-home__hero-signature {
+  position: absolute;
+  right: 18px;
+  bottom: 20px;
+  color: rgba(255,255,255,.92);
+  text-align: right;
+  font: 500 16px/1.05 Georgia, serif;
+  transform: rotate(-5deg);
+  text-shadow: 0 2px 10px rgba(0,0,0,.28);
+}
+
+.desun-home__hero-signature em {
+  font-size: 20px;
+}
+
+/* Generic sections */
+.desun-home__section {
+  padding: 22px 16px 0;
+}
+
+.desun-home__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.desun-home__section-heading h2 {
+  margin: 0;
+  color: #122b50;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 760;
+  letter-spacing: -.025em;
+}
+
+.desun-home__link {
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  color: #1769be;
+  font: 700 12px/1 var(--font);
+  cursor: pointer;
+}
+
+/* Needs — intentionally cardless */
+.desun-home__section--needs {
+  padding-top: 22px;
+  background: #f7faff;
+}
+
+.desun-home__quick-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  padding: 2px 0 22px;
+}
+
+.desun-home__quick {
+  min-width: 0;
+  padding: 4px 5px 0;
+  border: 0;
+  border-right: 1px solid #d8e1eb;
+  background: transparent;
+  color: #122d51;
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.desun-home__quick:last-child {
+  border-right: 0;
+}
+
+.desun-home__quick-title,
+.desun-home__quick-subtitle {
+  display: block;
+  text-align: center;
+}
+
+.desun-home__quick-title {
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 760;
+}
+
+.desun-home__quick-subtitle {
+  margin-top: 3px;
+  color: #6f8197;
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+/* Impact */
+.desun-home__impact {
+  height: 142px;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+
+.desun-home__impact-image {
+  position: absolute;
+  inset: 0;
+  background-image: url("/desun-home-hero.jpg");
+  background-size: cover;
+  background-position: 55% 77%;
+  filter: saturate(.8);
+  transform: scale(1.04);
+}
+
+.desun-home__impact-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(2,25,52,.88), rgba(5,34,62,.63));
+}
+
+.desun-home__impact-content {
+  position: relative;
+  height: 100%;
+  padding: 20px 16px 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.desun-home__impact-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  opacity: .92;
+}
+
+.desun-home__stats {
+  margin-top: 13px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.desun-home__stats > div {
+  padding: 0 12px;
+  border-right: 1px solid rgba(255,255,255,.28);
+}
+
+.desun-home__stats > div:first-child {
+  padding-left: 0;
+}
+
+.desun-home__stats > div:last-child {
+  border-right: 0;
+}
+
+.desun-home__stats strong,
+.desun-home__stats span {
+  display: block;
+}
+
+.desun-home__stats strong {
+  font-size: 28px;
+  line-height: .95;
+  letter-spacing: -.045em;
+  font-weight: 800;
+}
+
+.desun-home__stats span {
+  margin-top: 5px;
+  max-width: 88px;
+  font-size: 10px;
+  line-height: 1.25;
+  opacity: .9;
+}
+
+/* Featured project — photo-led, no card shell */
+.desun-home__section--featured {
+  padding-top: 22px;
+}
+
+.desun-home__featured-project {
+  width: 100%;
+  min-height: 226px;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: #203b55;
+  text-align: left;
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.desun-home__featured-image {
+  position: absolute;
+  inset: 0;
+  background-image: url("/desun-recent-project.jpg");
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.015);
+}
+
+.desun-home__featured-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4,25,47,.02) 20%, rgba(3,25,47,.82) 100%),
+    linear-gradient(90deg, rgba(3,25,47,.48), transparent 70%);
+}
+
+.desun-home__featured-content {
+  position: relative;
+  z-index: 2;
+  min-height: 226px;
+  padding: 22px 18px 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #fff;
+}
+
+.desun-home__featured-content h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.05;
+  font-weight: 780;
+  letter-spacing: -.025em;
+}
+
+.desun-home__project-location {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255,255,255,.82);
+  font-size: 10.5px;
+}
+
+.desun-home__project-meta {
+  margin-top: 15px;
+  display: flex;
+  align-items: stretch;
+}
+
+.desun-home__project-meta span {
+  min-width: 0;
+  padding: 0 12px;
+  border-right: 1px solid rgba(255,255,255,.28);
+}
+
+.desun-home__project-meta span:first-child {
+  padding-left: 0;
+}
+
+.desun-home__project-meta span:last-child {
+  border-right: 0;
+}
+
+.desun-home__project-meta strong,
+.desun-home__project-meta small {
+  display: block;
+}
+
+.desun-home__project-meta strong {
+  font-size: 10.5px;
+  line-height: 1.15;
+  font-weight: 750;
+}
+
+.desun-home__project-meta small {
+  margin-top: 4px;
+  color: rgba(255,255,255,.72);
+  font-size: 8.5px;
+}
+
+.desun-home__case-study {
+  margin-top: 13px;
+  width: max-content;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255,255,255,.68);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.desun-home__featured-arrow {
+  position: absolute;
+  z-index: 3;
+  right: 16px;
+  bottom: 17px;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  color: #153a62;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Savings — split editorial section */
+.desun-home__savings {
+  min-height: 210px;
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  overflow: hidden;
+  background: #eef6ff;
+}
+
+.desun-home__savings-copy {
+  padding: 24px 9px 22px 16px;
+  position: relative;
+  z-index: 2;
+  background:
+    linear-gradient(105deg, #eef6ff 0%, #f7fbff 76%, rgba(247,251,255,0) 100%);
+}
+
+.desun-home__saving-eyebrow {
+  color: #6d87a3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .19em;
+}
+
+.desun-home__savings-copy h2 {
+  margin: 8px 0 0;
+  color: #14345b;
+  font-size: 20px;
+  line-height: 1.03;
+  font-weight: 780;
+  letter-spacing: -.035em;
+}
+
+.desun-home__savings-copy p {
+  max-width: 190px;
+  margin: 8px 0 0;
+  color: #607995;
+  font-size: 11px;
+  line-height: 1.42;
+}
+
+.desun-home__saving-link {
+  margin-top: 16px;
+  padding: 0 0 5px;
+  border: 0;
+  border-bottom: 1px solid #176fe0;
+  background: transparent;
+  color: #1265d3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 11px/1 var(--font);
+  cursor: pointer;
+}
+
+.desun-home__savings-image {
+  position: relative;
+  min-height: 210px;
+  background-image: url("/desun-solar-house.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.desun-home__savings-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #f7fbff 0%, rgba(247,251,255,.12) 35%, rgba(3,27,53,.06) 100%);
+}
+
+.desun-home__savings-benefits {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  text-shadow: 0 1px 5px rgba(0,0,0,.35);
+}
+
+/* Why DESUN — editorial list, no cards */
+.desun-home__why {
+  padding: 24px 16px 21px;
+  background: #fff;
+}
+
+.desun-home__why-heading > div > span {
+  color: #68819c;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+.desun-home__why-heading h2 {
+  margin: 7px 0 0;
+  max-width: 270px;
+  color: #17375e;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 550;
+}
+
+.desun-home__why-row {
+  margin-top: 21px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.desun-home__why-item {
+  min-width: 0;
+  min-height: 55px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid #dce5ee;
+  background: transparent;
+  color: #17365b;
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.desun-home__why-item:first-child {
+  padding-left: 0;
+}
+
+.desun-home__why-item:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.desun-home__why-item strong,
+.desun-home__why-item span {
+  display: block;
+}
+
+.desun-home__why-item strong {
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 760;
+}
+
+.desun-home__why-item span {
+  margin-top: 4px;
+  color: #73869c;
+  font-size: 8.5px;
+  line-height: 1.2;
+}
+
+/* Sticky actions */
+.desun-home__sticky-actions {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 430px);
+  transform: translateX(-50%);
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 9px;
+  background: rgba(255,255,255,.94);
+  border-top: 1px solid #e3eaf2;
+  backdrop-filter: blur(16px);
+}
+
+.desun-home__sticky-actions button {
+  height: 47px;
+  border: 0;
+  border-radius: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 750 12px/1 var(--font);
+  cursor: pointer;
+}
+
+.desun-home__whatsapp {
+  color: #fff;
+  background: #16b84e;
+  box-shadow: 0 7px 18px rgba(22,184,78,.18);
+}
+
+.desun-home__whatsapp-mark {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.desun-home__consultation {
+  color: #fff;
+  background: #116be2;
+  box-shadow: 0 7px 18px rgba(17,107,226,.2);
+}
+
+.desun-home__consultation span {
+  font-size: 15px;
+}
+
+/* Loading */
+.desun-home--loading {
+  padding: 20px 16px 180px;
+}
+
+.desun-skeleton-logo {
+  width: 130px;
+  height: 28px;
+}
+
+.desun-skeleton-hero {
+  margin-top: 14px;
+  width: 100%;
+  height: 578px;
+  border-radius: 0;
+}
+
+.desun-skeleton-actions {
+  margin-top: 20px;
+  width: 100%;
+  height: 82px;
+  border-radius: 0;
+}
+
+.desun-skeleton-impact {
+  margin-top: 0;
+  width: 100%;
+  height: 142px;
+  border-radius: 0;
+}
+
+.desun-skeleton-project {
+  margin-top: 22px;
+  width: 100%;
+  height: 226px;
+  border-radius: 0;
+}
+
+@media (min-width: 500px) {
+  .desun-home {
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  .desun-home__header {
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  .desun-home__sticky-actions {
+    max-width: 430px;
+  }
+}
+
+@media (max-width: 380px) {
+  .desun-home__hero,
+  .desun-home__hero-copy {
+    min-height: 535px;
+  }
+
+  .desun-home__hero h1 {
+    font-size: 32px;
+  }
+
+  .desun-home__quick-title {
+    font-size: 10.5px;
+  }
+
+  .desun-home__quick-subtitle {
+    font-size: 9px;
+  }
+
+  .desun-home__why-item {
+    padding: 0 4px;
+  }
+
+  .desun-home__why-item strong {
+    font-size: 9.5px;
+  }
+}

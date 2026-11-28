@@ -1,0 +1,18 @@
+{
+  "brand": "growatt",
+  "model": "REPLACE_WITH_EXACT_MODEL",
+  "transport": "modbus-tcp",
+  "host": "192.0.2.10",
+  "port": 502,
+  "unitId": 1,
+  "registers": {
+    "pvPower": null,
+    "gridPower": null,
+    "loadPower": null,
+    "battery": null,
+    "batteryPower": null,
+    "todayEnergy": null,
+    "totalEnergy": null,
+    "temperature": null
+  }
+}

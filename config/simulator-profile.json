@@ -1,0 +1,18 @@
+{
+  "brand": "growatt",
+  "model": "DESUN VIRTUAL TEST DEVICE - NOT GROWATT HARDWARE",
+  "transport": "modbus-tcp",
+  "host": "127.0.0.1",
+  "port": 15020,
+  "unitId": 1,
+  "registers": {
+    "pvPower": {"area":"input","address":0,"encoding":"uint16","scale":0.01},
+    "gridPower": {"area":"input","address":1,"encoding":"int16","scale":0.01},
+    "loadPower": {"area":"input","address":2,"encoding":"uint16","scale":0.01},
+    "battery": {"area":"input","address":3,"encoding":"uint16","scale":1},
+    "batteryPower": {"area":"input","address":4,"encoding":"int16","scale":0.01},
+    "todayEnergy": {"area":"input","address":5,"encoding":"uint16","scale":0.01},
+    "totalEnergy": {"area":"input","address":6,"encoding":"uint16","scale":0.1},
+    "temperature": {"area":"input","address":7,"encoding":"uint16","scale":0.1}
+  }
+}

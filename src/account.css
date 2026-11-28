@@ -1,0 +1,32 @@
+.desun-account{box-sizing:border-box;display:grid;gap:14px;padding:16px 16px 100px;max-width:560px;margin:0 auto;color:#233a35;font-family:var(--font,system-ui,sans-serif)}
+.desun-account *, .desun-account *::before,.desun-account *::after{box-sizing:border-box}
+.desun-account .da-hero{display:grid;gap:12px;padding:24px;border-radius:24px;background:linear-gradient(145deg,#183a3b,#15252f);color:#f1f8f4;border:1px solid #315553;box-shadow:0 12px 25px #162f3020;overflow:hidden}
+.desun-account .da-hero h1{font-size:clamp(25px,5vw,34px);line-height:1.12;letter-spacing:-.04em;margin:0;color:inherit}
+.desun-account .da-hero p{font-size:14px;line-height:1.55;margin:0;color:#c3d6d2}
+.desun-account .da-eyebrow{font-size:10px;letter-spacing:.13em;font-weight:750;color:#477b6a}
+.desun-account .da-hero .da-eyebrow{color:#a1d1bd;margin-top:12px}
+.desun-account .da-panel{min-width:0;display:grid;gap:12px;padding:18px;background:#fdfefd;border:1px solid #dce6df;border-radius:20px;box-shadow:0 5px 18px #193b2710}
+.desun-account h2{font-size:19px;line-height:1.25;letter-spacing:-.02em;margin:0;color:#233a35}
+.desun-account p{margin:0;font-size:13px;line-height:1.55;color:#526961;overflow-wrap:anywhere}
+.desun-account .da-email{overflow-wrap:anywhere}
+.desun-account .da-switch{display:grid;grid-template-columns:1fr 1fr;background:#e8efeb;border:1px solid #d8e4dd;border-radius:999px;padding:4px;gap:3px}
+.desun-account button{font:inherit;cursor:pointer;min-height:44px;touch-action:manipulation;white-space:normal}
+.desun-account button:disabled{cursor:wait;opacity:.6}
+.desun-account .da-switch button{border:0;border-radius:999px;background:transparent;color:#405c52;font-size:13px;font-weight:650}
+.desun-account .da-switch button[aria-pressed=true]{background:#fff;color:#1a513e;box-shadow:0 2px 8px #1e48351c,inset 0 1px 1px #fff}
+.desun-account .da-form{display:grid;gap:9px;min-width:0}
+.desun-account label{font-size:13px;font-weight:650;color:#344c43}
+.desun-account input{width:100%;min-width:0;min-height:47px;background:#f4f7f5;border:1px solid #d6e2da;border-radius:12px;padding:11px 12px;color:#223a31;font:inherit;font-size:16px}
+.desun-account .da-password{position:relative;min-width:0}
+.desun-account .da-password input{padding-right:68px}
+.desun-account .da-password button{position:absolute;right:5px;top:1px;padding:0 10px}
+.desun-account .da-primary,.desun-account .da-secondary{min-height:48px;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700}
+.desun-account .da-primary{background:#1d654e;color:#fff;border:1px solid #1d654e;margin-top:5px}
+.desun-account .da-secondary{background:#f8fbf9;color:#245e4a;border:1px solid #cbded3}
+.desun-account .da-text{background:none;border:0;color:#25634e;font-size:13px;font-weight:650}
+.desun-account .da-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.desun-account .da-plant{display:grid;gap:4px;padding:12px;background:#f1f6f2;border:1px solid #dfe8e1;border-radius:12px;overflow-wrap:anywhere}
+.desun-account .da-plant strong{font-size:15px;color:#25463b}.desun-account .da-plant span,.desun-account .da-note{font-size:12px;color:#526961}
+.desun-account .da-message{background:#eaf5ed;color:#24513c;padding:12px;border:1px solid #cfe5d5;border-radius:12px}
+.desun-account .da-error{background:#fff0ed;color:#8a2f24;border-color:#f0cbc3}
+.desun-account :is(button,input):focus-visible{outline:3px solid #42886e;outline-offset:2px}

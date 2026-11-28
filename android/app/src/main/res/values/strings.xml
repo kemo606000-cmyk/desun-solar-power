@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DESUN Solar Power</string>
+    <string name="title_activity_main">DESUN Solar Power</string>
+    <string name="package_name">com.desun.solarpower</string>
+    <string name="custom_url_scheme">com.desun.solarpower</string>
+</resources>

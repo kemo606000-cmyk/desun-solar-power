@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "20685856650",
+    "project_id": "desun-solar-power",
+    "storage_bucket": "desun-solar-power.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:20685856650:android:d75334d6411f708b94b273",
+        "android_client_info": {
+          "package_name": "com.desun.solarpower"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9gGrIu017B5ktpCR6DObLZ0FZlPq-enM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
