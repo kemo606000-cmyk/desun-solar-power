@@ -1,83 +1,54 @@
 import { useEffect, useState } from "react";
-import { NavProvider, useNav, type TabName } from "./nav";
+import { NavProvider, useNav } from "./nav";
 import { ToastProvider } from "./ui";
 import { HomeScreen } from "./Home";
-import { SolutionsScreen, SolutionDetailScreen } from "./Solutions";
-import { ProjectsScreen, ProjectDetailScreen } from "./Projects";
-import { MonitorScreen, EnergyFlowScreen } from "./Monitor";
-import { ConsultationScreen } from "./Consultation";
-import { SolarCalculatorScreen } from "./SolarCalculator";
-import AIAssistant from "./AIAssistant";
 import { AuthProvider } from "./auth";
-import { AccountScreen } from "./Account";
-import {
-  AboutScreen,
-  ContactScreen,
-  MoreScreen,
-  NotificationsScreen,
-  PartnersScreen,
-  PrivacyScreen,
-  ServicesScreen,
-  TermsScreen,
-} from "./More";
-import {
-  IconGrid,
-  IconHome,
-  IconLayers,
-  IconMonitorChart,
-} from "./icons";
-
-const TABS: { id: TabName; label: string; icon: React.ReactNode }[] = [
-  { id: "home", label: "Home", icon: <IconHome size={22} /> },
-  { id: "solutions", label: "Solutions", icon: <IconLayers size={22} /> },
-  { id: "projects", label: "Projects", icon: <IconGrid size={22} /> },
-  { id: "monitor", label: "Monitor", icon: <IconMonitorChart size={22} /> },
-  {
-    id: "more",
-    label: "More",
-    icon: (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="5" cy="12" r="1.4" />
-        <circle cx="12" cy="12" r="1.4" />
-        <circle cx="19" cy="12" r="1.4" />
-      </svg>
-    ),
-  },
-];
+import { PreferencesProvider, useI18n } from "./i18n";
+import { PreferencesSheet } from "./Preferences";
+import { IconHome, IconLayers, IconProjects, IconMonitorChart, IconMore, IconGlobe, IconOffline } from "./icons";
+import AIAssistant from "./AIAssistant";
+import { lazy, Suspense } from "react";
+const SolutionsScreen = lazy(() => import("./Solutions").then(m => ({ default: m.SolutionsScreen })));
+const SolutionDetailScreen = lazy(() => import("./Solutions").then(m => ({ default: m.SolutionDetailScreen })));
+const ProjectsScreen = lazy(() => import("./Projects").then(m => ({ default: m.ProjectsScreen })));
+const ProjectDetailScreen = lazy(() => import("./Projects").then(m => ({ default: m.ProjectDetailScreen })));
+const MonitorScreen = lazy(() => import("./Monitor").then(m => ({ default: m.MonitorScreen })));
+const EnergyFlowScreen = lazy(() => import("./Monitor").then(m => ({ default: m.EnergyFlowScreen })));
+const ConsultationScreen = lazy(() => import("./Consultation").then(m => ({ default: m.ConsultationScreen })));
+const SolarCalculatorScreen = lazy(() => import("./SolarCalculator").then(m => ({ default: m.SolarCalculatorScreen })));
+const AccountScreen = lazy(() => import("./Account").then(m => ({ default: m.AccountScreen })));
+const MoreScreen = lazy(() => import("./More").then(m => ({ default: m.MoreScreen })));
+const NotificationsScreen = lazy(() => import("./More").then(m => ({ default: m.NotificationsScreen })));
+const AboutScreen = lazy(() => import("./More").then(m => ({ default: m.AboutScreen })));
+const ContactScreen = lazy(() => import("./More").then(m => ({ default: m.ContactScreen })));
+const PartnersScreen = lazy(() => import("./More").then(m => ({ default: m.PartnersScreen })));
+const PrivacyScreen = lazy(() => import("./More").then(m => ({ default: m.PrivacyScreen })));
+const ServicesScreen = lazy(() => import("./More").then(m => ({ default: m.ServicesScreen })));
+const TermsScreen = lazy(() => import("./More").then(m => ({ default: m.TermsScreen })));
+const TABS = [
+  { id: "home", label: "Home", icon: IconHome },
+  { id: "solutions", label: "Solutions", icon: IconLayers },
+  { id: "projects", label: "Projects", icon: IconProjects },
+  { id: "monitor", label: "Monitor", icon: IconMonitorChart },
+  { id: "more", label: "More", icon: IconMore },
+] as const;
 
 export function App() {
-  return (
-    <div className="app" dir="ltr">
-      <ToastProvider>
-        <AuthProvider>
-          <NavProvider>
-            <Shell />
-          </NavProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </div>
-  );
+  return <PreferencesProvider><ToastProvider><AuthProvider><NavProvider>
+    <Shell />
+  </NavProvider></AuthProvider></ToastProvider></PreferencesProvider>;
 }
 
 function Shell() {
   const nav = useNav();
+  const { t } = useI18n();
   const [offline, setOffline] = useState(!navigator.onLine);
-  const [booting, setBooting] = useState(true);
-
+  const [preferences, setPreferences] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setBooting(false), 900);
-    return () => clearTimeout(timer);
+    const open = () => setPreferences(true);
+    window.addEventListener("desun:preferences", open);
+    return () => window.removeEventListener("desun:preferences", open);
   }, []);
-
   useEffect(() => {
     const on = () => setOffline(false);
     const off = () => setOffline(true);
@@ -109,61 +80,36 @@ function Shell() {
 
   const isCalculatorRoute = nav.route.name === "calculator";
 
-  const showTabbar =
-    (isTabRoute || isCalculatorRoute) && !offline;
-
-  return (
-    <>
-      {offline && (
-        <div className="offline-banner">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <path d="M5 10.5a10 10 0 0 1 4-2.3M12 6.5c2.9 0 5.5 1 7.5 2.7M8.5 13.8a6 6 0 0 1 2-1.2M15 13a6 6 0 0 1 1.7 1" />
-            <path d="M4 4l16 16" />
-          </svg>
-          You're offline — some features are unavailable
-        </div>
+  const showTabbar = isTabRoute || isCalculatorRoute;
+  return <div className={`app${showTabbar ? " has-dock" : ""}`} data-route={nav.route.name}>
+    <button className="skip-link" onClick={() => document.getElementById("app-content")?.focus()}>{t("Skip to content")}</button>
+    {offline && <div className="offline-banner" role="status"><IconOffline size={17}/>{t("You're offline — some features are unavailable")}</div>}
+    {showTabbar && <nav className="tabbar" aria-label={t("Main navigation")}>
+      {TABS.map(({ id, label, icon: Icon }) =>
+        <button key={id} type="button" className={`tab${nav.tab === id ? " active" : ""}`}
+          aria-current={nav.tab === id ? "page" : undefined} aria-label={t(label)} onClick={() => nav.switchTab(id)}>
+          <span className="tab-ic"><Icon size={21}/></span><span>{t(label)}</span>
+        </button>
       )}
-
-      <main style={{ paddingTop: offline ? 34 : 0 }}>
-        <Router booting={booting} />
-      </main>
-
-      <AIAssistant />
-
-      {showTabbar && (
-        <nav className="tabbar" aria-label="Main navigation">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`tab${nav.tab === t.id ? " active" : ""}`}
-              onClick={() => nav.switchTab(t.id)}
-              aria-label={t.label}
-            >
-              <span className="tab-ic">{t.icon}</span>
-              {t.label}
-            </button>
-          ))}
-        </nav>
-      )}
-    </>
-  );
+      <button className="desktop-preferences" onClick={() => setPreferences(true)} aria-label={t("Display settings")}><IconGlobe size={19}/></button>
+    </nav>}
+    <div id="app-content" tabIndex={-1} role="main">
+      <Suspense fallback={<div className="route-loading" role="status">{t("Loading…")}</div>}>
+        <Router/>
+      </Suspense>
+    </div>
+    <AIAssistant/>
+    <PreferencesSheet open={preferences} onClose={() => setPreferences(false)}/>
+  </div>;
 }
 
-function Router({ booting }: { booting: boolean }) {
+function Router() {
   const nav = useNav();
   const r = nav.route;
 
   switch (r.name) {
     case "home":
-      return <HomeScreen loading={booting} />;
+      return <HomeScreen loading={false} />;
 
     case "solutions":
       return <SolutionsScreen />;

@@ -1,0 +1,23 @@
+export default {
+  "Open DESUN AI": ["فتح مساعد DESUN AI", "打开 DESUN AI"],
+  "Solar assistant": ["مساعد الطاقة الشمسية", "太阳能助手"],
+  "New chat": ["محادثة جديدة", "新对话"],
+  "Close assistant": ["إغلاق المساعد", "关闭助手"],
+  "What would you like to know?": ["ماذا تود أن تعرف؟", "你想了解什么？"],
+  "Ask about DESUN projects, solar systems, batteries or engineering.": [
+    "اسأل عن مشاريع DESUN أو الأنظمة الشمسية أو البطاريات أو الخدمات الهندسية.",
+    "你可以咨询 DESUN 项目、太阳能系统、电池或工程服务。",
+  ],
+  "How do on-grid and off-grid solar compare?": ["ما الفرق بين الأنظمة الشمسية المتصلة بالشبكة والمستقلة عنها؟", "并网和离网太阳能系统有什么区别？"],
+  "What solar system suits a factory?": ["ما النظام الشمسي المناسب للمصنع؟", "哪种太阳能系统适合工厂？"],
+  "Does an on-grid system need batteries?": ["هل يحتاج النظام المتصل بالشبكة إلى بطاريات؟", "并网系统需要电池吗？"],
+  "Should I choose integrated or split solar street lights?": ["هل أختار إنارة شوارع شمسية مدمجة أم منفصلة؟", "太阳能路灯应该选一体式还是分体式？"],
+  "Conversation": ["المحادثة", "对话记录"],
+  "You said": ["أنت قلت", "你说"],
+  "DESUN AI replied": ["ردّ مساعد DESUN AI", "DESUN AI 回复"],
+  "DESUN AI couldn’t connect. Please try your question again.": ["تعذّر الاتصال بمساعد DESUN AI. يُرجى إرسال سؤالك مرة أخرى.", "无法连接到 DESUN AI，请重新发送你的问题。"],
+  "Thinking…": ["جارٍ إعداد الرد…", "正在思考…"],
+  "Message to DESUN AI": ["رسالة إلى مساعد DESUN AI", "发送给 DESUN AI 的消息"],
+  "Ask DESUN AI…": ["اسأل مساعد DESUN AI…", "向 DESUN AI 提问…"],
+  "Send message": ["إرسال الرسالة", "发送消息"],
+} satisfies Record<string, [string, string]>;

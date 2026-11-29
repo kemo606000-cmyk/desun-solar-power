@@ -340,11 +340,17 @@ function scene(variant: Variant): React.ReactNode {
 }
 
 const PHOTO_BY_VARIANT: Partial<Record<Variant, string>> = {
-  // Real DESUN project photos from /public
+  // Photos shipped with the app, including the documented project references.
+  hero: "/desun-home-hero.jpg",
+  ongrid: "/assets/solutions-hero.png",
+  storage: "/assets/solution-storage.png",
+  streetlight: "/assets/solution-lighting.png",
+  consult: "/assets/solution-engineering.png",
+  hotel: "/desun-recent-project.jpg",
+  factory: "/Desun-Factory-project.jpg",
   petroleum: "/Tanmia-project.jpg",
-  split: "/Plaza-alobour-project.jpg",
+  split: "/Plaza-obour-project.jpg",
   farm: "/Minya-solar-farm-project.jpg",
-  parking: "/Desun-Parking-project.jpg",
 };
 
 export function Art({
@@ -356,7 +362,7 @@ export function Art({
   return (
     <div
       className="art"
-      style={radius ? { borderRadius: radius, overflow: "hidden" } : undefined}
+      style={{ aspectRatio: ratio.replace(":", "/"), overflow: "hidden", borderRadius: radius }}
       aria-hidden="true"
     >
       {photo ? (
@@ -366,7 +372,7 @@ export function Art({
           style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }}
         />
       ) : (
-        <svg viewBox={`0 0 400 ${H}`} preserveAspectRatio="xMidYMid slice" role="img">
+        <svg viewBox="0 0 400 260" style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid slice" role="img">
           {scene(variant)}
           <rect width="400" height={H} fill="none" />
         </svg>

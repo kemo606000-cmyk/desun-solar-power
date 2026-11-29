@@ -5,6 +5,8 @@ type P = SVGProps<SVGSVGElement> & { size?: number };
 function base({ size = 22, ...rest }: P, children: React.ReactNode) {
   return (
     <svg
+      aria-hidden="true"
+      focusable="false"
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -104,8 +106,8 @@ export const IconClock = (p: P) => base(p, <>
   <path d="M12 7v5.2l3.2 1.9" />
 </>);
 
-export const IconChevronRight = (p: P) => base(p, <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />);
-export const IconChevronLeft = (p: P) => base(p, <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />);
+export const IconChevronRight = (p: P) => base({ ...p, className: ["directional-icon", p.className].filter(Boolean).join(" ") }, <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />);
+export const IconChevronLeft = (p: P) => base({ ...p, className: ["directional-icon", p.className].filter(Boolean).join(" ") }, <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />);
 export const IconChevronDown = (p: P) => base(p, <path d="m5.5 9.5 6.5 6.5 6.5-6.5" />);
 
 export const IconBell = (p: P) => base(p, <>
@@ -129,8 +131,8 @@ export const IconInfo = (p: P) => base(p, <>
   <path d="M12 11v5M12 8v.2" />
 </>);
 
-export const IconArrowRight = (p: P) => base(p, <path d="M4 12h16m-6.5-6.5L20 12l-6.5 6.5" />);
-export const IconArrowLeft = (p: P) => base(p, <path d="M20 12H4m6.5-6.5L4 12l6.5 6.5" />);
+export const IconArrowRight = (p: P) => base({ ...p, className: ["directional-icon", p.className].filter(Boolean).join(" ") }, <path d="M4 12h16m-6.5-6.5L20 12l-6.5 6.5" />);
+export const IconArrowLeft = (p: P) => base({ ...p, className: ["directional-icon", p.className].filter(Boolean).join(" ") }, <path d="M20 12H4m6.5-6.5L4 12l6.5 6.5" />);
 export const IconArrowUp = (p: P) => base(p, <path d="M12 20V4m-6.5 6.5L12 4l6.5 6.5" />);
 export const IconArrowDown = (p: P) => base(p, <path d="M12 4v16m-6.5-6.5L12 20l6.5-6.5" />);
 
@@ -215,3 +217,7 @@ export const IconBuilding = (p: P) => base(p, <>
   <path d="M3 20.5h18" />
   <path d="M8 8h1M11 8h1M8 11.5h1M11 11.5h1M8 15h1M11 15h1" />
 </>);
+
+export const IconMoon = (p: P) => base(p, <path d="M20.3 14.2a8.4 8.4 0 0 1-10.5-10.5A8.5 8.5 0 1 0 20.3 14.2Z"/>);
+export const IconProjects = (p: P) => base(p, <><rect x="3.5" y="7.5" width="17" height="12.5" rx="2"/><path d="M8.5 7.5V6A2 2 0 0 1 10.5 4h3a2 2 0 0 1 2 2v1.5M3.5 12a22 22 0 0 0 17 0M12 12.5v2"/></>);
+export const IconMore = (p: P) => base(p, <><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></>);

@@ -1,245 +1,218 @@
-import { useEffect, useRef, useState } from "react";
-import { COMPANY } from "./data";
-import type { ChatTurn } from "./aiEngine";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { askDesunAI } from "./aiApi";
+import type { ChatTurn } from "./aiEngine";
+import {
+  IconArrowUp, IconBattery, IconChevronRight, IconFactory,
+  IconRefresh, IconStreetlight, IconSun, IconX,
+} from "./icons";
+import { useI18n } from "./i18n";
 import "./ai.css";
 
-type Message = ChatTurn;
+const SUGGESTIONS = [
+  { Icon: IconSun, question: "How do on-grid and off-grid solar compare?" },
+  { Icon: IconFactory, question: "What solar system suits a factory?" },
+  { Icon: IconBattery, question: "Does an on-grid system need batteries?" },
+  { Icon: IconStreetlight, question: "Should I choose integrated or split solar street lights?" },
+];
 
-function renderFormattedMessage(text: string) {
-  const lines = text.split("\n");
-
+function SolarMark() {
   return (
-    <>
-      {lines.map((line, lineIndex) => {
-        const parts = line.split(/(\*\*[^*]+\*\*)/g);
-
-        return (
-          <span key={lineIndex}>
-            {lineIndex > 0 && <br />}
-            {parts.map((part, partIndex) => {
-              if (
-                part.startsWith("**") &&
-                part.endsWith("**") &&
-                part.length > 4
-              ) {
-                return (
-                  <strong key={partIndex}>
-                    {part.slice(2, -2)}
-                  </strong>
-                );
-              }
-
-              return <span key={partIndex}>{part}</span>;
-            })}
-          </span>
-        );
-      })}
-    </>
+    <svg viewBox="0 0 32 32" width="26" height="26" fill="none" aria-hidden="true">
+      <g stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 23.5h24M7 19h18M10 14.5a6 6 0 0 1 12 0M16 3v3M5.8 7.4l2.1 2.1M26.2 7.4l-2.1 2.1" />
+      </g>
+    </svg>
   );
 }
 
+function renderFormattedMessage(text: string) {
+  return text.split(/(\*\*[^*\n]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : <Fragment key={index}>{part}</Fragment>
+  );
+}
 
-const SUGGESTIONS = [
-  { icon: "☀", text: "On-Grid vs Off-Grid: what’s the difference?" },
-  { icon: "🏭", text: "What solar system is best for a factory?" },
-  { icon: "🔋", text: "Do I need batteries with On-Grid?" },
-  { icon: "💡", text: "Integrated or Split-Type street light?" },
-];
-
-export function AIFloatingButton({ onClick }: { onClick: () => void }) {
+export function AIFloatingButton({ onClick, expanded = false }: { onClick: () => void; expanded?: boolean }) {
+  const { t } = useI18n();
   return (
-    <button className="desun-ai-fab" onClick={onClick}>
-      <span className="ai-spark">✦</span>
-      <span>DESUN AI</span>
+    <button
+      type="button"
+      className="desun-ai-fab"
+      aria-haspopup="dialog"
+      aria-controls="desun-assistant"
+      aria-expanded={expanded}
+      aria-label={t("Open DESUN AI")}
+      onClick={onClick}
+    >
+      <span className="ai-spark"><SolarMark /></span>
+      <bdi className="ai-long-label">DESUN AI</bdi><bdi className="ai-short-label">AI</bdi>
     </button>
   );
 }
 
+type Message = ChatTurn & { failed?: boolean };
+
 export default function AIAssistant({ onClose }: { onClose?: () => void }) {
+  const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [typing, setTyping] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const requestVersion = useRef(0);
 
-  const endRef = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, typing]);
+    dialog.showModal();
+    headingRef.current?.focus({ preventScroll: true });
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-  const close = () => {
+    // Some mobile keyboards resize only the visual viewport.
+    const viewport = window.visualViewport;
+    function updateBounds() {
+      if (!viewport || !dialog) return;
+      dialog.style.setProperty("--ai-view-height", viewport.height + "px");
+      dialog.style.setProperty("--ai-view-top", viewport.offsetTop + "px");
+    }
+    updateBounds();
+    viewport?.addEventListener("resize", updateBounds);
+    viewport?.addEventListener("scroll", updateBounds);
+    return () => {
+      viewport?.removeEventListener("resize", updateBounds);
+      viewport?.removeEventListener("scroll", updateBounds);
+      document.body.style.overflow = previousOverflow;
+      dialog.close();
+    };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (open && body) body.scrollTop = body.scrollHeight;
+  }, [open, messages, typing]);
+
+  function close() {
     setOpen(false);
     onClose?.();
-  };
+  }
 
-  const reset = () => {
+  function reset() {
+    // An answer already in flight belongs to the previous conversation.
+    requestVersion.current++;
     setMessages([]);
     setInput("");
     setTyping(false);
-  };
-
- const ask = async (value: string) => {
-  const text = value.trim();
-
-  if (!text || typing) return;
-
-  const history = messages.slice();
-
-  setInput("");
-  setMessages(m => [...m, { role: "user", text }]);
-  setTyping(true);
-
-  try {
-    const answer = await askDesunAI(text, history);
-
-    setMessages(m => [
-      ...m,
-      {
-        role: "assistant",
-        text: answer,
-      },
-    ]);
-  } catch (error) {
-    console.error("DESUN AI error:", error);
-
-    setMessages(m => [
-      ...m,
-      {
-        role: "assistant",
-        text:
-          "معلش، حصلت مشكلة في الاتصال بـ DESUN AI. حاول تاني بعد لحظات.",
-      },
-    ]);
-  } finally {
-    setTyping(false);
   }
-};
 
-  if (!open) return <AIFloatingButton onClick={() => setOpen(true)} />;
+  async function ask(value: string) {
+    const text = value.trim();
+    if (!text || typing) return;
+    const version = ++requestVersion.current;
+    const history = messages.filter(turn => !turn.failed);
+    setInput("");
+    setMessages(items => [...items, { role: "user", text }]);
+    setTyping(true);
+    try {
+      // The existing API accepts free text and history, with no locale field.
+      const prompt = lang === "zh" ? `请用简体中文回答以下问题。\n\n${text}` : text;
+      const answer = await askDesunAI(prompt, history);
+      if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty AI response");
+      if (version === requestVersion.current) {
+        setMessages(items => [...items, { role: "assistant", text: answer }]);
+      }
+    } catch {
+      if (version === requestVersion.current) {
+        setMessages(items => [...items, { role: "assistant", text: "", failed: true }]);
+      }
+    } finally {
+      if (version === requestVersion.current) setTyping(false);
+    }
+  }
 
   return (
-    <div
-      className="desun-ai-backdrop"
-      onMouseDown={e => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <section className="desun-ai-window">
-        <header className="desun-ai-header">
-          <div className="ai-brand-mark">✦</div>
+    <>
+      <AIFloatingButton onClick={() => setOpen(true)} expanded={open} />
+      <dialog
+        id="desun-assistant"
+        className="desun-ai-backdrop"
+        ref={dialogRef}
+        aria-labelledby="desun-ai-title"
+        aria-describedby="desun-ai-description"
+        onCancel={event => { event.preventDefault(); close(); }}
+        onClick={event => { if (event.target === event.currentTarget) close(); }}
+      >
+        <div className="desun-ai-window">
+          <header className="desun-ai-header">
+            <span className="ai-brand-mark"><SolarMark /></span>
+            <div className="ai-header-copy">
+              <h2 id="desun-ai-title" ref={headingRef} tabIndex={-1}><bdi>DESUN AI</bdi></h2>
+              <p id="desun-ai-description">{t("Solar assistant")}</p>
+            </div>
+            <button type="button" className="ai-header-btn" onClick={reset}
+              aria-label={t("New chat")} title={t("New chat")}>
+              <IconRefresh size={18} aria-hidden="true" />
+            </button>
+            <button type="button" className="ai-header-btn" onClick={close}
+              aria-label={t("Close assistant")} title={t("Close assistant")}>
+              <IconX size={18} aria-hidden="true" />
+            </button>
+          </header>
 
-          <div className="ai-header-copy">
-            <strong>DESUN AI</strong>
-            <span>Smart Solar Assistant</span>
-          </div>
-
-          <button className="ai-header-btn" onClick={reset} aria-label="Reset chat">
-            ↻
-          </button>
-
-          <button className="ai-header-btn" onClick={close} aria-label="Close">
-            ×
-          </button>
-        </header>
-
-        <div className="desun-ai-body">
-          {messages.length === 0 ? (
-            <>
-              <div className="ai-welcome">
-                <div className="ai-welcome-icon">✦</div>
-
-                <div className="ai-welcome-copy">
-                  <h2>Hello! I’m DESUN AI</h2>
-                  <p>
-                    Ask me about DESUN solutions, solar systems, batteries,
-                    projects, or engineering.
-                  </p>
+          <div className="desun-ai-body" ref={bodyRef}>
+            {messages.length === 0 && (
+              <>
+                <div className="ai-welcome">
+                  <h3>{t("What would you like to know?")}</h3>
+                  <p>{t("Ask about DESUN projects, solar systems, batteries or engineering.")}</p>
                 </div>
-              </div>
-
-              <div className="ai-suggestions">
-                {SUGGESTIONS.map(s => (
-                  <button
-                    key={s.text}
-                    className="ai-suggestion"
-                    onClick={() => ask(s.text)}
-                  >
-                    <span className="suggestion-icon">{s.icon}</span>
-                    <span>{s.text}</span>
-                    <span className="suggestion-arrow">›</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="ai-tip">
-                <span className="tip-icon">i</span>
-                <div className="ai-tip-copy">
-                  <strong>Ask naturally</strong>
-                  <span>
-                    Arabic, English, and follow-up questions are supported.
-                  </span>
+                <div className="ai-suggestions">
+                  {SUGGESTIONS.map(({ Icon, question }) => (
+                    <button type="button" className="ai-suggestion" key={question}
+                      onClick={() => { headingRef.current?.focus(); void ask(t(question)); }}>
+                      <span className="suggestion-icon"><Icon size={19} aria-hidden="true" /></span>
+                      <span>{t(question)}</span>
+                      <IconChevronRight className="suggestion-arrow" size={16} aria-hidden="true" />
+                    </button>
+                  ))}
                 </div>
-              </div>
-            </>
-          ) : (
-            <div className="ai-chat">
-              <div className="ai-message ai-message-assistant">
-                Hi! I’m DESUN AI. What would you like to know?
-              </div>
-
-              {messages.map((m, i) => (
-                <div
-                  key={i}
-                  className={`ai-message ${
-                    m.role === "user"
-                      ? "ai-message-user"
-                      : "ai-message-assistant"
-                  }`}
-                >
-                  {renderFormattedMessage(m.text)}
+              </>
+            )}
+            <div className="ai-chat" role="log" aria-label={t("Conversation")} aria-live="polite" aria-relevant="additions">
+              {messages.map((message, index) => (
+                <div key={index} className={`ai-message ai-message-${message.role}`}>
+                  <span className="ai-visually-hidden">{message.role === "user" ? t("You said") : t("DESUN AI replied")} </span>
+                  <div dir="auto">{message.failed
+                    ? t("DESUN AI couldn’t connect. Please try your question again.")
+                    : renderFormattedMessage(message.text)}</div>
                 </div>
               ))}
-
-              {typing && (
-                <div className="ai-typing">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-              )}
-
-              <div ref={endRef} />
             </div>
-          )}
-        </div>
+            <div role="status" className="ai-status">
+              {typing && <span className="ai-typing"><i aria-hidden="true" />{t("Thinking…")}</span>}
+            </div>
+          </div>
 
-        <div className="desun-ai-composer">
-          <div className="ai-input-row">
-            <input
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === "Enter") ask(input);
+          <form className="desun-ai-composer" onSubmit={event => { event.preventDefault(); void ask(input); }}>
+            <input dir="auto" type="text" enterKeyHint="send" value={input}
+              aria-label={t("Message to DESUN AI")} placeholder={t("Ask DESUN AI…")}
+              onChange={event => setInput(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === "Enter" && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)) {
+                  event.preventDefault();
+                }
               }}
-              placeholder="Ask about DESUN..."
             />
-
-            <button
-              className="ai-send"
-              onClick={() => ask(input)}
-              disabled={!input.trim() || typing}
-              aria-label="Send"
-            >
-              ↑
+            <button type="submit" className="ai-send" disabled={!input.trim() || typing} aria-label={t("Send message")}>
+              <IconArrowUp size={20} aria-hidden="true" />
             </button>
-          </div>
-
-          <div className="ai-footer-note">
-            {COMPANY.name} · AI Knowledge Assistant
-          </div>
+          </form>
         </div>
-      </section>
-    </div>
+      </dialog>
+    </>
   );
 }

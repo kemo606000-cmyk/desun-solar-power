@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export type TabName = "home" | "solutions" | "projects" | "monitor" | "more";
 
@@ -62,13 +62,11 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
   const initial = hashToRoute(window.location.hash) ?? { name: "home" as const };
   const [route, setRoute] = useState<Route>(initial);
   const [tab, setTab] = useState<TabName>(isTabName(initial.name) ? initial.name : "home");
-  const applying = useRef(false);
-
   const apply = useCallback((r: Route) => {
-    const h = routeToHash(r);
-    if (window.location.hash !== h) {
-      applying.current = true;
-      window.location.hash = h;
+    const hash = routeToHash(r);
+    if (window.location.hash !== hash) {
+      // Mark only entries created by this app. A deep link may have external history.
+      window.history.pushState({ ...window.history.state, desunNavigation: true }, "", hash);
     }
     setRoute(r);
     if (isTabName(r.name)) setTab(r.name);
@@ -80,16 +78,12 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
   const switchTab = useCallback((t: TabName) => apply({ name: t }), [apply]);
 
   const back = useCallback(() => {
-    if (window.history.length > 1) window.history.back();
+    if (window.history.state?.desunNavigation) window.history.back();
     else apply({ name: tab });
   }, [apply, tab]);
 
   useEffect(() => {
     const onHash = () => {
-      if (applying.current) {
-        applying.current = false;
-        return;
-      }
       const r = hashToRoute(window.location.hash);
       if (r) {
         setRoute(r);

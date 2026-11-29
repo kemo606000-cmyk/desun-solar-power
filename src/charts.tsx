@@ -1,3 +1,4 @@
+import { useI18n } from "./i18n";
 import { useMemo, useState } from "react";
 import type { RangeKey, SeriesPoint } from "./data";
 
@@ -139,20 +140,21 @@ function xTickIndices(n: number, range: RangeKey) {
 /* ---------------- Battery gauge ---------------- */
 
 export function BatteryGauge({ soc }: { soc: number }) {
+  const { t, lang } = useI18n();
   const r = 40;
   const circ = Math.PI * r;
   const filled = (soc / 100) * circ;
   return (
     <svg viewBox="0 0 110 64" style={{ width: "100%", maxWidth: 150, display: "block" }}>
-      <path d={`M 15 55 A ${r} ${r} 0 0 1 95 55`} fill="none" stroke="#E4E2D9" strokeWidth="9" strokeLinecap="round" />
-      <path d={`M 15 55 A ${r} ${r} 0 0 1 95 55`} fill="none" stroke="#1E7A54" strokeWidth="9"
+      <path d={`M 15 55 A ${r} ${r} 0 0 1 95 55`} fill="none" stroke="var(--line-2)" strokeWidth="9" strokeLinecap="round" />
+      <path d={`M 15 55 A ${r} ${r} 0 0 1 95 55`} fill="none" stroke="var(--accent)" strokeWidth="9"
         strokeLinecap="round" strokeDasharray={`${filled} ${circ}`}
         style={{ transition: "stroke-dasharray .6s ease" }} />
-      <text x="55" y="48" textAnchor="middle" fontSize="19" fontWeight="700" fill="#1A2620">
-        {Math.round(soc)}%
+      <text x="55" y="48" textAnchor="middle" fontSize="19" fontWeight="700" fill="var(--ink)">
+        {(soc/100).toLocaleString(lang, {style:"percent",maximumFractionDigits:0})}
       </text>
-      <text x="55" y="61" textAnchor="middle" fontSize="7.5" fill="#7E8880" letterSpacing="1">
-        STATE OF CHARGE
+      <text x="55" y="61" textAnchor="middle" fontSize="7.5" fill="var(--muted)" fontFamily="var(--font)">
+        {t("State of charge")}
       </text>
     </svg>
   );

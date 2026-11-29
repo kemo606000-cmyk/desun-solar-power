@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { IconAlert, IconCheck, IconChevronDown, IconChevronRight, IconOffline, IconX } from "./icons";
+import { useI18n } from "./i18n";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { IconAlert, IconCheck, IconChevronLeft, IconChevronRight, IconOffline, IconX } from "./icons";
 import { useNav, type Route } from "./nav";
 
 /* ---------------- Toast ---------------- */
@@ -20,7 +21,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="toast-wrap">
+      <div className="toast-wrap" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className="toast">
             <IconCheck size={16} />
@@ -45,24 +46,36 @@ export function Sheet({
   sub?: string;
   children: React.ReactNode;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
+  const { t } = useI18n();
+  const titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    if (!open || !dialog.current) return;
+    const node = dialog.current;
+    const trigger = document.activeElement as HTMLElement | null;
+    node.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      node.close();
+      document.body.style.overflow = overflow;
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, [open]);
   if (!open) return null;
-  return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-grip" />
-        <div className="sheet-title">{title}</div>
-        {sub && <div className="sheet-sub">{sub}</div>}
-        {children}
-      </div>
+  return <dialog ref={dialog} className="sheet glass-sheet" aria-labelledby={titleId}
+    onCancel={event => { event.preventDefault(); onClose(); }}
+    onClick={event => {
+      if (event.target !== event.currentTarget) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
+    }}>
+    <div className="sheet-heading"><h2 className="sheet-title" id={titleId}>{title}</h2>
+      <button type="button" className="iconbtn sheet-close" onClick={onClose} aria-label={t("Close")}><IconX size={18}/></button>
     </div>
-  );
+    {sub && <p className="sheet-sub">{sub}</p>}
+    {children}
+  </dialog>;
 }
 
 /* ---------------- Section header ---------------- */
@@ -99,7 +112,7 @@ export function RowItem({
       {icon && <span className="row-icon" style={danger ? { background: "var(--danger-bg)", color: "var(--danger)" } : undefined}>{icon}</span>}
       <span className="row-main">
         <span className="row-title" style={danger ? { color: "var(--danger)" } : undefined}>{title}</span>
-        {sub && <div className="row-sub">{sub}</div>}
+        {sub && <span className="row-sub">{sub}</span>}
       </span>
       {right ?? <IconChevronRight size={17} className="chev" />}
     </button>
@@ -132,6 +145,7 @@ export function EmptyState({
 export function ErrorState({
   title, sub, onRetry,
 }: { title: string; sub: string; onRetry: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="state-block fade-in">
       <div className="state-ic" style={{ background: "var(--danger-bg)", color: "var(--danger)" }}>
@@ -139,7 +153,7 @@ export function ErrorState({
       </div>
       <div className="state-title">{title}</div>
       <div className="state-sub">{sub}</div>
-      <button className="btn btn-primary" onClick={onRetry}>Try again</button>
+      <button className="btn btn-primary" onClick={onRetry}>{t("Try again")}</button>
     </div>
   );
 }
@@ -223,26 +237,14 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  if (!open) return null;
-  return (
-    <div className="sheet-backdrop" style={{ alignItems: "center", padding: 24 }} onClick={onCancel}>
-      <div
-        className="card card-pad fade-in"
-        style={{ maxWidth: 340, width: "100%", padding: 22, borderRadius: 18 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex gap-3 items-center" style={{ marginBottom: 8 }}>
-          <span style={{ color: "var(--warn)" }}><IconAlert size={22} /></span>
-          <div className="t-h2">{title}</div>
-        </div>
-        <p className="t-small">{body}</p>
-        <div className="flex gap-2 mt-5">
-          <button className="btn btn-outline" onClick={onCancel}>Cancel</button>
-          <button className="btn btn-primary" onClick={onConfirm}>{confirmLabel}</button>
-        </div>
-      </div>
+  const { t } = useI18n();
+  return <Sheet open={open} title={title} onClose={onCancel}>
+    <p className="t-body">{body}</p>
+    <div className="flex gap-2 mt-5">
+      <button className="btn btn-outline" onClick={onCancel}>{t("Cancel")}</button>
+      <button className="btn btn-primary" onClick={onConfirm}>{t(confirmLabel)}</button>
     </div>
-  );
+  </Sheet>;
 }
 
 /* ---------------- Sub-screen wrapper ---------------- */
@@ -251,14 +253,15 @@ export function SubScreen({
   title, sub, children, right,
 }: { title: string; sub?: string; children: React.ReactNode; right?: React.ReactNode }) {
   const nav = useNav();
+  const { t } = useI18n();
   useEffect(() => {
     document.title = `${title} — DESUN Solar Power Egypt`;
   }, [title]);
   return (
     <div className="screen screen--sub screen-enter">
       <header className={`appbar${typeof window !== "undefined" && window.scrollY > 6 ? " scrolled" : ""}`}>
-        <button className="backbtn" onClick={nav.back} aria-label="Back">
-          <IconChevronRight size={22} style={{ transform: "rotate(180deg)" }} />
+        <button className="backbtn" onClick={nav.back} aria-label={t("Back")}>
+          <IconChevronLeft size={22} />
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="appbar-title" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

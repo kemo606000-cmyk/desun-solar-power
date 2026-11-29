@@ -121,11 +121,6 @@
 .mon-note { margin: 8px 22px 0; color: #8ea5bb; text-align: center; font-size: 8px; line-height: 1.35; }
 
 /* Fixed navigation keeps its routing while staying clear of the chart and safe area. */
-body:has(.mon-screen) .tabbar { position: fixed; z-index: 50; left: 50%; bottom: 0; transform: translateX(-50%); width: min(calc(100% - 22px), 408px); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); border: 1px solid rgba(140,190,230,.18); border-radius: 24px; background: rgba(5,24,43,.96); box-shadow: 0 -8px 30px rgba(2,17,31,.25); }
-body:has(.mon-screen) .tab { color: #93a7ba; font-size: 9px; font-weight: 480; }
-body:has(.mon-screen) .tab.active { color: #54dfa0; }
-body:has(.mon-screen) .tab .tab-ic svg { width: 19px; height: 19px; }
-body:has(.mon-screen) .desun-ai-fab { right: max(16px, calc((100vw - 430px) / 2 + 16px)); bottom: calc(var(--tabbar-h, 62px) + 4px + env(safe-area-inset-bottom, 0px)); height: 36px; padding: 0 12px; font-size: 11px; }
 .mon-skeleton { padding: 20px 22px; background: #1767a6; }
 .mon-sk-title { width: 62%; height: 105px; background: rgba(221,239,251,.1); }
 .mon-sk-hero { height: min(610px, calc(125px + 81.3vw)); min-height: 0; margin: 0 -22px; background: linear-gradient(110deg,#17446a,#265e87,#143958); animation: mon-skeleton 1.5s ease-in-out infinite alternate; }
@@ -141,7 +136,6 @@ body:has(.mon-screen) .desun-ai-fab { right: max(16px, calc((100vw - 430px) / 2 
   .mon-intro { top: 22.5cqw; padding-inline: 8cqw; }
   .mon-system-status, .mon-impact, .mon-analytics { padding-inline: 30px; }
   .mon-performance { margin-inline: 30px; }
-  body:has(.mon-screen) .tabbar { max-width: 760px; }
 }
 @media (max-width: 375px) {
   .mon-topbar { gap: 5px; padding-inline: 8cqw; }
@@ -175,3 +169,12 @@ body:has(.mon-screen) .desun-ai-fab { right: max(16px, calc((100vw - 430px) / 2 
 
 
 
+
+.app[data-route="energy-flow"] .spec-row:nth-child(odd) { background:var(--surface-2); }
+.app[data-route="energy-flow"] .card { overflow:hidden; }
+.app[data-route="energy-flow"] .spec-row .k { flex-shrink:1; min-width:0; }
+.app[data-route="energy-flow"] .demo-flag { background:var(--accent-tint); color:var(--accent); letter-spacing:normal; }
+.app[data-route="energy-flow"] .t-overline { color:var(--muted); }
+@media (prefers-reduced-motion:reduce) {
+  .app[data-route="energy-flow"] .flow-line { animation:none; }
+}

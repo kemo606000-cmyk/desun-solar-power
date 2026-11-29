@@ -1,14 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DesunLogo } from "./logo";
 import { useNav } from "./nav";
+import { useI18n, type Translate } from "./i18n";
 import {
-  IconChevronRight,
-  IconGauge,
-  IconMonitorChart,
-  IconPin,
-  IconSun,
-  IconZap,
+  IconArrowLeft, IconArrowRight, IconClock, IconGauge, IconGlobe,
+  IconMonitorChart, IconRefresh, IconSun, IconZap,
 } from "./icons";
+import "./forms.css";
 
 type FieldKey =
   | "monthlyBill"
@@ -79,19 +77,6 @@ const DEFAULTS = Object.fromEntries(
   Object.entries(FIELDS).map(([key, field]) => [key, field.defaultValue]),
 ) as Record<FieldKey, number>;
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
-}
-
-function formatNumber(value: number) {
-  return Math.round(value).toLocaleString("en-US");
-}
-
-function formatCurrency(value: number) {
-  if (!Number.isFinite(value)) return "—";
-  return `EGP ${formatNumber(value)}`;
-}
-
 function calculateYearOneSavings(monthlyBill: number, savingsPercentage: number) {
   return monthlyBill * 12 * (savingsPercentage / 100);
 }
@@ -147,283 +132,147 @@ function calculatePaybackPeriod(
   return years;
 }
 
-function formatPaybackPeriod(years: number | null) {
-  if (years === null) return "Not recovered within lifespan";
-
+function formatPaybackPeriod(years: number | null, locale: string, t: Translate) {
+  if (years === null) return t("Not recovered within lifespan");
   const totalMonths = Math.round(years * 12);
+  if (totalMonths === 0) return t("Less than a month");
+
   const wholeYears = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
+  const duration = (value: number, unit: "year" | "month") =>
+    new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "long" }).format(value);
+  if (!wholeYears) return duration(months, "month");
+  if (!months) return duration(wholeYears, "year");
+  return t("{years} and {months}", { years: duration(wholeYears, "year"), months: duration(months, "month") });
+}
 
-  if (wholeYears <= 0 && months <= 0) return "Less than a month";
-
-  const parts: string[] = [];
-  if (wholeYears > 0) {
-    parts.push(`${wholeYears} ${wholeYears === 1 ? "year" : "years"}`);
-  }
-  if (months > 0) {
-    parts.push(`${months} ${months === 1 ? "month" : "months"}`);
-  }
-
-  return parts.join(" and ");
+function parseManualValue(raw: string, field: FieldConfig) {
+  const normalized = raw.trim().normalize("NFKC")
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x6f0))
+    .replace(/٫/g, ".");
+  if (!/^(?:\d+|\d{1,3}(?:[,٬]\d{3})+)(?:\.\d*)?$/.test(normalized)) return null;
+  const value = Number(normalized.replace(/[,٬]/g, ""));
+  return Number.isFinite(value) && value >= field.min && value <= field.max ? value : null;
 }
 
 export function SolarCalculatorScreen() {
   const nav = useNav();
+  const { t, lang } = useI18n();
+  const locale = lang === "ar" ? "ar-EG" : lang === "zh" ? "zh-CN" : "en-EG";
   const [values, setValues] = useState<Record<FieldKey, number>>(DEFAULTS);
+  const [drafts, setDrafts] = useState<Partial<Record<FieldKey, string>>>({});
+  const number = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 2 });
+  const money = (value: number) => t("{value} EGP", { value: number(Math.round(value)) });
+  const duration = new Intl.NumberFormat(locale, { style: "unit", unit: "year", unitDisplay: "long" });
+  const hasError = (Object.keys(drafts) as FieldKey[]).some(key => parseManualValue(drafts[key]!, FIELDS[key]) === null);
+
+  useEffect(() => {
+    document.title = t("Solar savings calculator") + " — DESUN Solar Power Egypt";
+  }, [t]);
 
   const results = useMemo(() => {
-    const yearOne = calculateYearOneSavings(
-      values.monthlyBill,
-      values.savingsPercentage,
-    );
-    const totalSavings = calculateTotalSavings(
-      yearOne,
-      values.annualBillIncrease,
-      values.systemLifespan,
-    );
+    const yearOne = calculateYearOneSavings(values.monthlyBill, values.savingsPercentage);
+    const totalSavings = calculateTotalSavings(yearOne, values.annualBillIncrease, values.systemLifespan);
     const netProfit = calculateNetProfit(totalSavings, values.systemCost);
     const roi = calculateROI(netProfit, values.systemCost);
-    const payback = calculatePaybackPeriod(
-      yearOne,
-      values.systemCost,
-      values.annualBillIncrease,
-      values.systemLifespan,
-    );
-
-    return { totalSavings, netProfit, roi, payback };
+    const payback = calculatePaybackPeriod(yearOne, values.systemCost, values.annualBillIncrease, values.systemLifespan);
+    return { yearOne, totalSavings, netProfit, roi, payback };
   }, [values]);
 
-  const update = (key: FieldKey, rawValue: number) => {
-    const field = FIELDS[key];
-    setValues((current) => ({
-      ...current,
-      [key]: clamp(rawValue, field.min, field.max),
-    }));
-  };
+  function setValue(key: FieldKey, value: number) {
+    setValues(current => ({ ...current, [key]: value }));
+  }
+  function clearDraft(key: FieldKey) {
+    setDrafts(current => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+  function editValue(key: FieldKey, raw: string) {
+    setDrafts(current => ({ ...current, [key]: raw }));
+    const value = parseManualValue(raw, FIELDS[key]);
+    if (value !== null) setValue(key, value);
+  }
+  function reset() {
+    setValues(DEFAULTS);
+    setDrafts({});
+  }
 
-  const reset = () => setValues(DEFAULTS);
+  const metrics = [
+    { label: "Total Savings", value: money(results.totalSavings), help: "Over the system lifespan", icon: IconSun },
+    { label: "Net Profit", value: money(results.netProfit), help: "Total savings after system cost", icon: IconMonitorChart },
+    { label: "Return on Investment", value: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(results.roi / 100), help: "Profit relative to your investment", icon: IconGauge },
+    { label: "Payback Period", value: formatPaybackPeriod(results.payback, locale, t), help: "Time to recover your investment", icon: IconClock },
+  ];
 
-  const gaugeProgress = clamp(
-    Math.round(values.savingsPercentage * 0.86 + values.systemLifespan * 0.4),
-    16,
-    92,
-  );
-
-  return (
-    <div className="screen desun-calculator">
-      {/* Top bar */}
-      <header className="desun-calculator__header">
-        <button
-          className="desun-calculator__back"
-          onClick={() => nav.switchTab("home")}
-          aria-label="Back to Home"
-        >
-          ←
-        </button>
-
-        <DesunLogo size={28} />
-
-        <div className="desun-calculator__country">
-          <IconPin size={12} />
-          Egypt
-        </div>
-      </header>
-
-      {/* Hero */}
-      <section className="desun-calculator__hero">
-        <div className="desun-calculator__hero-copy">
-          <div className="desun-calculator__eyebrow">
-            PLAN TODAY
-            <br />
-            BRIGHTER TOMORROW
-          </div>
-
-          <h1>See Your Solar Savings</h1>
-
-          <p>
-            Find out how much you can save and make a smarter investment
-            for a cleaner, brighter future.
-          </p>
-
-          <div className="desun-calculator__hero-note">
-            <span>
-              <IconSun size={18} />
-            </span>
-            <div>
-              <strong>Cleaner energy.</strong>
-              <strong>Lower costs.</strong>
-              <strong>A brighter Egypt.</strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="desun-calculator__gauge-wrap">
-          <div className="desun-calculator__gauge-image" />
-          <div
-            className="desun-calculator__gauge"
-            style={
-              {
-                "--gauge": `${gaugeProgress}%`,
-              } as React.CSSProperties
-            }
-          >
-            <div className="desun-calculator__gauge-center">
-              <IconSun size={22} />
-              <span>Total Savings</span>
-              <strong>{formatCurrency(results.totalSavings)}</strong>
-              <small>Over {values.systemLifespan} years</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Inputs */}
-      <section className="desun-calculator__panel">
-        <div className="desun-calculator__panel-head">
-          <div>
-            <h2>Adjust Your Inputs</h2>
-            <p>Set your details and see the results update instantly.</p>
-          </div>
-
-          <button
-            className="desun-calculator__reset"
-            onClick={reset}
-            type="button"
-          >
-            ↻ Reset
-          </button>
-        </div>
-
-        <div className="desun-calculator__fields">
-          {(Object.keys(FIELDS) as FieldKey[]).map((key) => {
-            const field = FIELDS[key];
-            const value = values[key];
-            const percent =
-              ((value - field.min) / (field.max - field.min)) * 100;
-
-            return (
-              <label className="desun-calculator__field" key={key}>
-                <span className="desun-calculator__field-icon">
-                  {field.icon}
-                </span>
-
-                <div className="desun-calculator__field-main">
-                  <div className="desun-calculator__field-top">
-                    <span>{field.label}</span>
-                    <div className="desun-calculator__manual-wrap">
-                      <input
-                        className="desun-calculator__manual-input"
-                        type="number"
-                        min={field.min}
-                        max={field.max}
-                        step={field.step}
-                        value={value}
-                        onChange={(event) => {
-                          const raw = event.target.value;
-                          if (raw === "") return;
-                          const parsed = Number(raw);
-                          if (Number.isFinite(parsed)) update(key, parsed);
-                        }}
-                        onBlur={() => update(key, values[key])}
-                        aria-label={`${field.label} value`}
-                      />
-                      <em>{field.unit}</em>
-                    </div>
-                  </div>
-
-                  <input
-                    className="desun-calculator__range"
-                    type="range"
-                    min={field.min}
-                    max={field.max}
-                    step={field.step}
-                    value={value}
-                    onChange={(event) =>
-                      update(key, Number(event.target.value))
-                    }
-                    style={
-                      {
-                        "--range-progress": `${percent}%`,
-                      } as React.CSSProperties
-                    }
-                    aria-label={field.label}
-                  />
-
-                  <div className="desun-calculator__range-labels">
-                    <span>{formatNumber(field.min)}</span>
-                    <span>{formatNumber(field.max)}</span>
-                  </div>
-                </div>
-              </label>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Results */}
-      <section className="desun-calculator__results">
-        <div className="desun-calculator__results-head">
-          <div>
-            <h2>Your Results</h2>
-            <p>Based on the information you provided.</p>
-          </div>
-
-          <span>
-            <i />
-            Live calculation
-          </span>
-        </div>
-
-        <div className="desun-calculator__result-grid">
-          <div className="desun-calculator__result">
-            <div className="desun-calculator__result-icon">▥</div>
-            <small>Total Savings</small>
-            <strong>{formatCurrency(results.totalSavings)}</strong>
-            <span>Over the system lifespan</span>
-          </div>
-
-          <div className="desun-calculator__result">
-            <div className="desun-calculator__result-icon">◎</div>
-            <small>Net Profit</small>
-            <strong>{formatCurrency(results.netProfit)}</strong>
-            <span>Total savings after system cost</span>
-          </div>
-
-          <div className="desun-calculator__result">
-            <div className="desun-calculator__result-icon">%</div>
-            <small>Return on Investment</small>
-            <strong>{results.roi >= 0 ? "+" : ""}{Math.round(results.roi)}%</strong>
-            <span>Profit relative to your investment</span>
-          </div>
-
-          <div className="desun-calculator__result">
-            <div className="desun-calculator__result-icon">◷</div>
-            <small>Payback Period</small>
-            <strong>{formatPaybackPeriod(results.payback)}</strong>
-            <span>Time to recover your investment</span>
-          </div>
-        </div>
-      </section>
-
-      <div className="desun-calculator__note">
-        These results are estimates based on the values you entered. Actual
-        results may vary based on site conditions, system design, and other factors.
-      </div>
-
-      {/* Consultation */}
-      <button
-        className="desun-calculator__consult"
-        onClick={() => nav.navigate({ name: "consultation" })}
-      >
-        <span className="desun-calculator__consult-icon">◌</span>
-        <span>
-          <strong>Want a personalized recommendation?</strong>
-          <small>Talk to our solar experts and get a tailored solution.</small>
-        </span>
-        <span className="desun-calculator__consult-arrow">
-          Request a Consultation <IconChevronRight size={16} />
-        </span>
+  return <div className="screen ds-calculator">
+    <header className="ds-calculator-header">
+      <button className="iconbtn" type="button" onClick={() => nav.switchTab("home")} aria-label={t("Back to Home")}>
+        <IconArrowLeft size={19} />
       </button>
+      <DesunLogo size={24} />
+      <button className="iconbtn ds-calculator-settings" type="button" onClick={() => window.dispatchEvent(new Event("desun:preferences"))} aria-label={t("Display settings")}>
+        <IconGlobe size={19} />
+      </button>
+    </header>
+    <section className="ds-calculator-hero">
+      <div className="ds-calculator-intro">
+        <h1>{t("Solar savings calculator")}</h1>
+        <p>{t("Estimate electricity savings and how long it could take to recover your solar investment.")}</p>
+      </div>
+      <div className="ds-calculator-hero-result">
+        <span>{t("Estimated first-year savings")}</span>
+        <strong><bdi>{hasError ? "—" : money(results.yearOne)}</bdi></strong>
+      </div>
+    </section>
+    <div className="ds-calculator-layout">
+      <section className="ds-form-panel ds-calculator-inputs">
+        <div className="ds-calculator-section-heading">
+          <h2>{t("Adjust Your Inputs")}</h2>
+          <button onClick={reset} type="button" className="ds-form-quiet"><IconRefresh size={15}/>{t("Reset")}</button>
+        </div>
+        {(Object.keys(FIELDS) as FieldKey[]).map(key => {
+          const field = FIELDS[key];
+          const min = number(field.min);
+          const max = number(field.max);
+          const draft = drafts[key];
+          const error = draft !== undefined && parseManualValue(draft, field) === null;
+          const fieldId = "calc-" + key;
+          return <div className="ds-calculator-field" key={key}>
+            <div className="ds-calculator-field-head">
+              <label htmlFor={fieldId}>{field.icon}{t(field.label)}</label>
+              <div className="ds-form-input" data-invalid={error}>
+                <input id={fieldId} dir="ltr" type="text" inputMode="decimal" value={draft ?? number(values[key])}
+                  onChange={event => editValue(key, event.target.value)}
+                  onBlur={() => { if (draft !== undefined && !error) clearDraft(key); }}
+                  aria-invalid={error} aria-describedby={error ? fieldId + "-error" : fieldId + "-unit"} />
+                <span id={fieldId + "-unit"}>{t(field.unit)}</span>
+              </div>
+            </div>
+            <input type="range" className="ds-calculator-range" min={field.min} max={field.max} step={field.step}
+              value={values[key]} onChange={event => { clearDraft(key); setValue(key, Number(event.target.value)); }}
+              aria-label={t("{field} slider", { field: t(field.label) })} aria-valuetext={number(values[key]) + " " + t(field.unit)} />
+            <div className="ds-calculator-limits" aria-hidden="true"><span>{min}</span><span>{max}</span></div>
+            {error && <p className="ds-form-error" role="alert" id={fieldId + "-error"}>{t("Enter a number from {min} to {max}.", { min, max })}</p>}
+          </div>;
+        })}
+      </section>
+      <div className="ds-calculator-outcome">
+        <section className="ds-form-panel ds-calculator-results">
+          <h2>{t("Your Results")}</h2>
+          <p>{hasError ? t("Check your inputs to update the estimate.") : t("Estimated over {duration}", { duration: duration.format(values.systemLifespan) })}</p>
+          <dl>{metrics.map(({label, value, help, icon: Icon}) =>
+            <div className="ds-calculator-metric" key={label}><dt><Icon size={17}/>{t(label)}</dt>
+              <dd><bdi>{hasError ? "—" : value}</bdi><small>{t(help)}</small></dd>
+            </div>)}</dl>
+          <p className="ds-calculator-note">{t("Actual savings depend on site conditions, system design and future electricity prices.")}</p>
+        </section>
+        <button className="ds-form-primary" onClick={() => nav.navigate({ name: "consultation" })}>
+          {t("Request a Consultation")}<IconArrowRight size={17} />
+        </button>
+      </div>
     </div>
-  );
+  </div>;
 }

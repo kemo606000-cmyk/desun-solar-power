@@ -353,7 +353,7 @@ export const PROJECTS: Project[] = [
     sector: "Commercial",
     filterTags: ["On-Grid", "Commercial"],
     art: "hotel",
-    image: "/desun-recent-project.jpg",
+    image: "/photos/desun-recent-project.webp",
     overview:
       "A grid-tied solar installation for Plaza Al-Salam Hotel, engineered to offset the hotel's substantial daytime electricity consumption — air conditioning, kitchens, laundry and guest facilities — directly at the source.",
     challenge:
@@ -383,7 +383,7 @@ export const PROJECTS: Project[] = [
     sector: "Industrial",
     filterTags: ["Solar Lighting", "Industrial"],
     art: "petroleum",
-    image: "/Tanmia-project.jpg",
+    image: "/photos/Tanmia-project.webp",
     overview:
       "Integrated solar street lighting for Tanmia Petroleum Company facilities — autonomous, per-pole lighting units securing roads and perimeters without extending grid cabling across the site.",
     challenge:
@@ -413,7 +413,7 @@ export const PROJECTS: Project[] = [
     sector: "Commercial",
     filterTags: ["Solar Lighting", "Commercial"],
     art: "split",
-    image: "/Plaza-obour-project.jpg",
+    image: "/photos/Plaza-obour-project.webp",
     overview:
       "Split-type solar street lighting across the grounds and access roads of Plaza Al Obour Hotel, chosen for its higher energy yield and convenient component-level maintenance.",
     challenge:
@@ -443,7 +443,7 @@ export const PROJECTS: Project[] = [
     sector: "Industrial",
     filterTags: ["Off-Grid", "Industrial"],
     art: "factory",
-    image: "/Desun-Factory-project.jpg",
+    image: "/photos/Desun-Factory-project.webp",
     overview:
       "An autonomous off-grid solar system powering Desun Factory operations with lithium storage — engineered for continuous industrial loads independent of grid availability.",
     challenge:
@@ -473,7 +473,7 @@ export const PROJECTS: Project[] = [
     sector: "Agriculture",
     filterTags: ["On-Grid", "Agriculture"],
     art: "farm",
-    image: "/Minya-solar-farm-project.jpg",
+    image: "/photos/Minya-solar-farm-project.webp",
     overview:
       "A net-metered on-grid solar plant for Nogoum Farm in Minya — converting Upper Egypt's exceptional solar resource into a direct offset for the farm's pumping and operations load.",
     challenge:

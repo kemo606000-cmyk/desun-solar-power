@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { useI18n } from "./i18n";
+
 import { BatteryGauge, EnergyChart, type SeriesKey } from "./charts";
 
 import { computeFlow, RANGE_LABEL, SERIES_BY_RANGE, TODAY_SERIES, type RangeKey } from "./data";
@@ -412,13 +414,16 @@ function MonitorTopBar({ onRefresh, onNotifications, disabled }: { onRefresh: ()
 
 
 
+function formatPower(value: number, lang: string, digits: number) {
+  return value.toLocaleString(lang, {minimumFractionDigits: digits, maximumFractionDigits: digits});
+}
+
 export function EnergyFlowScreen() {
+  const { t, lang } = useI18n();
 
   const [tick, setTick] = useState(() => new Date().getHours());
 
   const toast = useToast();
-
-
 
   useEffect(() => {
 
@@ -427,8 +432,6 @@ export function EnergyFlowScreen() {
     return () => clearInterval(t);
 
   }, []);
-
-
 
   const flow = computeFlow(tick);
 
@@ -442,19 +445,15 @@ export function EnergyFlowScreen() {
 
   const genActive = flow.generator > 0;
 
-
-
-  const hourLabel = `${String(tick).padStart(2, "0")}:00`;
-
-
+  const hourLabel = new Intl.DateTimeFormat(lang, {hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"UTC"}).format(Date.UTC(2026,0,1,tick));
 
   return (
 
     <SubScreen
 
-      title="Home Energy Storage"
+      title={t("Home Energy Storage")}
 
-      sub={`Live energy flow · demo · ${hourLabel}`}
+      sub={t("Simulated energy flow · {time}", { time:hourLabel })}
 
       right={
 
@@ -462,9 +461,9 @@ export function EnergyFlowScreen() {
 
           className="iconbtn"
 
-          aria-label="Next hour"
+          aria-label={t("Advance three hours")}
 
-          onClick={() => { setTick((h) => (h + 3) % 24); toast("Advanced to next period"); }}
+          onClick={() => { setTick((h) => (h + 3) % 24); toast(t("Advanced to next period")); }}
 
         >
 
@@ -478,11 +477,9 @@ export function EnergyFlowScreen() {
 
       <div className="hpad mt-3">
 
-        <span className="demo-flag">DEMO DATA — ILLUSTRATIVE SYSTEM</span>
+        <span className="demo-flag">{t("Illustrative system · demo data")}</span>
 
       </div>
-
-
 
       <div className="hpad mt-3">
 
@@ -494,8 +491,6 @@ export function EnergyFlowScreen() {
 
       </div>
 
-
-
       <div className="hpad mt-4">
 
         <div className="card card-pad flex items-center gap-4">
@@ -504,25 +499,25 @@ export function EnergyFlowScreen() {
 
           <div style={{ flex: 1 }}>
 
-            <div className="t-h3">Battery State</div>
+            <div className="t-h3">{t("Battery state")}</div>
 
             <div className="t-caption mt-2">
 
               {charging
 
-                ? "Charging from surplus solar production."
+                ? t("Charging from surplus solar production.")
 
                 : discharging
 
-                ? "Discharging to cover home loads."
+                ? t("Discharging to cover home loads.")
 
-                : "Holding state of charge."}
+                : t("Holding state of charge.")}
 
             </div>
 
-            <div className="t-caption mt-2" style={{ color: "var(--green-700)", fontWeight: 600 }}>
+            <div className="t-caption mt-2" style={{ color: "var(--accent)", fontWeight: 600 }}>
 
-              LiFePO4 chemistry · long cycle life
+              {t("Lithium iron phosphate · long cycle life")}
 
             </div>
 
@@ -532,31 +527,29 @@ export function EnergyFlowScreen() {
 
       </div>
 
-
-
       <div className="hpad mt-4">
 
         <div className="card">
 
           {[
 
-            { k: "Solar Generation", v: `${flow.pv.toFixed(2)} kW`, on: flow.pv > 0.2 },
+            { k: "Solar Generation", v: `${formatPower(flow.pv, lang, 2)} kW`, on: flow.pv > 0.2 },
 
-            { k: "Battery Charging", v: charging ? `${flow.battery.toFixed(2)} kW` : "—", on: charging },
+            { k: "Battery Charging", v: charging ? `${formatPower(flow.battery, lang, 2)} kW` : "—", on: charging },
 
-            { k: "Battery Discharging", v: discharging ? `${Math.abs(flow.battery).toFixed(2)} kW` : "—", on: discharging },
+            { k: "Battery Discharging", v: discharging ? `${formatPower(Math.abs(flow.battery), lang, 2)} kW` : "—", on: discharging },
 
-            { k: "Home Consumption", v: `${flow.home.toFixed(2)} kW`, on: true },
+            { k: "Home Consumption", v: `${formatPower(flow.home, lang, 2)} kW`, on: true },
 
-            { k: "Grid Import", v: importing ? `${flow.grid.toFixed(2)} kW` : "—", on: importing },
+            { k: "Grid Import", v: importing ? `${formatPower(flow.grid, lang, 2)} kW` : "—", on: importing },
 
-            { k: "Grid Export", v: exporting ? `${Math.abs(flow.grid).toFixed(2)} kW` : "—", on: exporting },
+            { k: "Grid Export", v: exporting ? `${formatPower(Math.abs(flow.grid), lang, 2)} kW` : "—", on: exporting },
 
-            { k: "Generator", v: genActive ? `${flow.generator.toFixed(2)} kW` : "—", on: genActive },
+            { k: "Generator", v: genActive ? `${formatPower(flow.generator, lang, 2)} kW` : "—", on: genActive },
 
           ].map((r) => (
 
-            <div key={r.k} className="spec-row">
+            <div key={t(r.k)} className="spec-row">
 
               <span className="k flex items-center gap-2">
 
@@ -568,7 +561,7 @@ export function EnergyFlowScreen() {
 
                 />
 
-                {r.k}
+                {t(r.k)}
 
               </span>
 
@@ -582,11 +575,9 @@ export function EnergyFlowScreen() {
 
       </div>
 
-
-
       <div className="section">
 
-        <div className="t-overline mb-3">SYSTEM ARCHITECTURE</div>
+        <div className="t-overline mb-3">{t("System architecture")}</div>
 
         <div className="card card-pad">
 
@@ -602,7 +593,7 @@ export function EnergyFlowScreen() {
 
           ].map((step, i, arr) => (
 
-            <div key={step}>
+            <div key={t(step)}>
 
               <div className="flex items-center gap-3">
 
@@ -612,7 +603,7 @@ export function EnergyFlowScreen() {
 
                     width: 24, height: 24, borderRadius: 7, flex: "0 0 auto",
 
-                    background: "var(--green-50)", color: "var(--green-700)",
+                    background: "var(--accent-tint)", color: "var(--accent)",
 
                     display: "flex", alignItems: "center", justifyContent: "center",
 
@@ -626,7 +617,7 @@ export function EnergyFlowScreen() {
 
                 </span>
 
-                <span className="t-h3" style={{ fontSize: 14 }}>{step}</span>
+                <span className="t-h3" style={{ fontSize: 14 }}>{t(step)}</span>
 
               </div>
 
@@ -642,9 +633,7 @@ export function EnergyFlowScreen() {
 
           <p className="t-caption mt-3">
 
-            Grid and Diesel Generator connect to the hybrid inverter as additional energy
-
-            sources when applicable.
+            {t("The utility grid and diesel generator can provide additional power through the hybrid inverter.")}
 
           </p>
 
@@ -658,9 +647,8 @@ export function EnergyFlowScreen() {
 
 }
 
-
-
 function FlowDiagram({ flow }: { flow: ReturnType<typeof computeFlow> }) {
+  const { t, lang } = useI18n();
 
   const charging = flow.battery > 0;
 
@@ -672,21 +660,17 @@ function FlowDiagram({ flow }: { flow: ReturnType<typeof computeFlow> }) {
 
   const genActive = flow.generator > 0;
 
-
-
   const box = (cx: number, cy: number, hot: boolean) => (
 
     <rect x={cx - 23} y={cy - 23} width={46} height={46} rx={12}
 
-      fill={hot ? "#EAF1EC" : "#FFFFFF"} stroke={hot ? "#1E7A54" : "#D3D1C6"} strokeWidth={1.6} />
+      fill={hot ? "var(--accent-tint)" : "var(--surface)"} stroke={hot ? "var(--accent)" : "var(--line-2)"} strokeWidth={1.6} />
 
   );
 
-
-
   const icon = (cx: number, cy: number, kind: "pv" | "home" | "inv" | "bat" | "grid" | "gen") => {
 
-    const s = { stroke: "#143F31", strokeWidth: 1.7, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+    const s = { stroke: "var(--ink)", strokeWidth: 1.7, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
     switch (kind) {
 
@@ -706,29 +690,25 @@ function FlowDiagram({ flow }: { flow: ReturnType<typeof computeFlow> }) {
 
   };
 
-
-
   const lbl = (cx: number, y: number, text: string, val?: string, bg?: boolean) => (
 
     <g>
 
       {bg && (
 
-        <rect x={cx - 44} y={y - 11} width={88} height={(val ? 30 : 16)} rx={4} fill="#FFFFFF" opacity={0.92} />
+        <rect x={cx - 44} y={y - 11} width={88} height={(val ? 30 : 16)} rx={4} fill="var(--surface)" opacity={0.92} />
 
       )}
 
-      <text x={cx} y={y} textAnchor="middle" fontSize="10.5" fontWeight="650" fill="#4D5A53" fontFamily="Inter, sans-serif">{text}</text>
+      <text x={cx} y={y} textAnchor="middle" fontSize="10.5" fontWeight="650" fill="var(--ink-2)" fontFamily="var(--font)">{t(text)}</text>
 
-      {val && <text x={cx} y={y + 13} textAnchor="middle" fontSize="10" fontWeight="700" fill="#1A5240" fontFamily="Inter, sans-serif">{val}</text>}
+      {val && <text x={cx} y={y + 13} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)" fontFamily="var(--font)" direction={lang === "ar" ? "rtl" : "ltr"}>{t(val)}</text>}
 
     </g>
 
   );
 
-
-
-  const line = (x1: number, y1: number, x2: number, y2: number, active: boolean, color = "#1A5240", dash?: string) => (
+  const line = (x1: number, y1: number, x2: number, y2: number, active: boolean, color = "var(--accent)", dash?: string) => (
 
     <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={2}
 
@@ -740,23 +720,19 @@ function FlowDiagram({ flow }: { flow: ReturnType<typeof computeFlow> }) {
 
   );
 
-
-
   return (
 
-    <svg viewBox="0 0 360 268" style={{ width: "100%", display: "block" }}>
+    <svg direction="ltr" role="img" aria-label={t("Simulated system energy flow")} viewBox="0 -3 360 280" style={{ width: "100%", display: "block" }}>
 
       <defs>
 
         <marker id="ah" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto">
 
-          <path d="M0,0 L6,3 L0,6" fill="none" stroke="#1A5240" strokeWidth="1.4" />
+          <path d="M0,0 L6,3 L0,6" fill="none" stroke="var(--accent)" strokeWidth="1.4" />
 
         </marker>
 
       </defs>
-
-
 
       {line(78, 74, 152, 96, flow.pv > 0.2)}
 
@@ -770,7 +746,7 @@ function FlowDiagram({ flow }: { flow: ReturnType<typeof computeFlow> }) {
 
         ? line(180, 158, 180, 136, true)
 
-        : <line x1={180} y1={136} x2={180} y2={158} stroke="#D3D1C6" strokeWidth={2} className="flow-line paused" />}
+        : <line x1={180} y1={136} x2={180} y2={158} stroke="var(--line-2)" strokeWidth={2} className="flow-line paused" />}
 
       {importing
 
@@ -780,11 +756,9 @@ function FlowDiagram({ flow }: { flow: ReturnType<typeof computeFlow> }) {
 
         ? line(152, 130, 78, 196, true)
 
-        : <line x1={78} y1={196} x2={152} y2={130} stroke="#D3D1C6" strokeWidth={2} className="flow-line paused" />}
+        : <line x1={78} y1={196} x2={152} y2={130} stroke="var(--line-2)" strokeWidth={2} className="flow-line paused" />}
 
-      {line(282, 196, 208, 130, genActive, "#8A6D3B", "3 5")}
-
-
+      {line(282, 196, 208, 130, genActive, "var(--warn)", "3 5")}
 
       {box(62, 50, flow.pv > 0.2)}{icon(62, 50, "pv")}
 
@@ -798,50 +772,33 @@ function FlowDiagram({ flow }: { flow: ReturnType<typeof computeFlow> }) {
 
       {box(298, 212, genActive)}{icon(298, 212, "gen")}
 
+      {lbl(62, 12, "PV Panels", `${formatPower(flow.pv, lang, 1)} kW`)}
 
+      {lbl(298, 12, "Home Loads", `${formatPower(flow.home, lang, 1)} kW`)}
 
-      {lbl(62, 12, "PV Panels", `${flow.pv.toFixed(1)} kW`)}
+      {lbl(180, 78, "Hybrid Inverter", undefined, true)}
 
-      {lbl(298, 12, "Home Loads", `${flow.home.toFixed(1)} kW`)}
+      {lbl(180, 224, "LiFePO4 Battery",
 
-      {lbl(180, 92, "Hybrid Inverter", undefined, true)}
+        charging ? t("Charging · {power}", { power: `${formatPower(flow.battery, lang, 1)} kW` })
 
-      {lbl(180, 236, "LiFePO4 Battery",
-
-        charging ? `Chg ${flow.battery.toFixed(1)} kW`
-
-        : discharging ? `Dchg ${Math.abs(flow.battery).toFixed(1)} kW`
+        : discharging ? t("Discharging · {power}", { power: `${formatPower(Math.abs(flow.battery), lang, 1)} kW` })
 
         : "Idle")}
 
       {lbl(62, 250, "Grid",
 
-        importing ? `Import ${flow.grid.toFixed(1)} kW`
+        importing ? t("Import · {power}", { power: `${formatPower(flow.grid, lang, 1)} kW` })
 
-        : exporting ? `Export ${Math.abs(flow.grid).toFixed(1)} kW`
+        : exporting ? t("Export · {power}", { power: `${formatPower(Math.abs(flow.grid), lang, 1)} kW` })
 
         : "Standby")}
 
-      {lbl(298, 250, "Generator", genActive ? `${flow.generator.toFixed(1)} kW` : "Standby")}
+      {lbl(298, 250, "Generator", genActive ? `${formatPower(flow.generator, lang, 1)} kW` : "Standby")}
 
     </svg>
 
   );
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

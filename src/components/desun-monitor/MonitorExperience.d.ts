@@ -5,6 +5,7 @@ export type MonitorPage = "Overview" | "Analytics" | "Devices" | "Systems" | "Se
 
 export interface MonitorExperienceProps {
   showDock?: boolean;
+  accountAction?: import("react").ReactNode;
   initialPage?: MonitorPage;
   onNavigate?: (destination: MonitorDestination) => void;
 }

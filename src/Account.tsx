@@ -3,6 +3,8 @@ import { useAuth } from "./auth";
 import { supabase } from "./supabaseClient";
 import { useNav } from "./nav";
 import { SubScreen } from "./ui";
+import { useI18n } from "./i18n";
+import { IconMonitorChart, IconChevronLeft, IconRefresh } from "./icons";
 import { DesunLogo } from "./logo";
 import "./account.css";
 import { unregisterDeviceToken } from "./pushNotifications";
@@ -19,11 +21,35 @@ function systemLabel(value: string | null) {
   return SYSTEM_TYPES.find(item => item.value === value)?.label ?? "System type not set";
 }
 
+const ACCOUNT_ERRORS: Record<string, string> = {
+  invalid_credentials: "The email or password is incorrect.",
+  email_not_confirmed: "Confirm your email before signing in.",
+  user_already_exists: "An account already exists for this email.",
+  email_exists: "An account already exists for this email.",
+  signup_disabled: "Account registration is currently unavailable.",
+  email_provider_disabled: "Email sign-in is currently unavailable.",
+  email_address_invalid: "Enter a valid email address.",
+  weak_password: "Choose a stronger password and try again.",
+  over_email_send_rate_limit: "Too many attempts. Please wait before trying again.",
+  over_request_rate_limit: "Too many attempts. Please wait before trying again.",
+  session_expired: "Your session changed. Please sign in again.",
+  session_not_found: "Your session changed. Please sign in again.",
+  "42501": "You do not have permission to make this change.",
+};
+
 function messageOf(error: unknown) {
-  return error instanceof Error ? error.message : typeof error === "object" && error && "message" in error ? String(error.message) : "Something went wrong. Please try again.";
+  if (typeof error === "object" && error) {
+    if ("code" in error && typeof error.code === "string" && ACCOUNT_ERRORS[error.code]) return ACCOUNT_ERRORS[error.code];
+    if ("message" in error && typeof error.message === "string") {
+      if (["Your session changed. Please sign in again.", "A pending request for this inverter already exists in this system."].includes(error.message)) return error.message;
+      if (/network|fetch|offline/i.test(error.message)) return "Check your internet connection and try again.";
+    }
+  }
+  return "Something went wrong. Please try again.";
 }
 
 function AddSolarSystem({ owner, onSaved, disabled }: { owner: string; onSaved: () => void; disabled: boolean }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
@@ -70,27 +96,27 @@ function AddSolarSystem({ owner, onSaved, disabled }: { owner: string; onSaved: 
   return (
     <>
       <button type="button" className="da-primary" disabled={disabled || saving} aria-expanded={open} aria-controls="da-new-system" onClick={() => { setOpen(v => !v); setError(""); setNotice(""); }}>
-        {open ? "Cancel" : "+ Add solar system"}
+        {t(open ? "Cancel" : "Add solar system")}
       </button>
       {open && <form id="da-new-system" className="da-form" onSubmit={save}>
-        <h2>Add solar system</h2>
-        <p className="da-note">Register your installation. Connecting an inverter is a separate step.</p>
-        <label htmlFor="da-plant-name">System name</label>
-        <input id="da-plant-name" value={name} onChange={e => setName(e.target.value)} placeholder="My Home" maxLength={100} required disabled={saving || disabled} />
-        <label htmlFor="da-plant-location">Location</label>
-        <input id="da-plant-location" value={location} onChange={e => setLocation(e.target.value)} placeholder="Cairo, Egypt" maxLength={200} required disabled={saving || disabled} />
-        <label htmlFor="da-plant-capacity">Installed solar capacity (kWp)</label>
+        <h2>{t("Add solar system")}</h2>
+        <p className="da-note">{t("Register your installation. Connecting an inverter is a separate step.")}</p>
+        <label htmlFor="da-plant-name">{t("System name")}</label>
+        <input id="da-plant-name" dir="auto" value={name} onChange={e => setName(e.target.value)} placeholder={t("My Home")} maxLength={100} required disabled={saving || disabled} />
+        <label htmlFor="da-plant-location">{t("Location")}</label>
+        <input id="da-plant-location" dir="auto" value={location} onChange={e => setLocation(e.target.value)} placeholder={t("Cairo, Egypt")} maxLength={200} required disabled={saving || disabled} />
+        <label htmlFor="da-plant-capacity">{t("Installed solar capacity (kWp)")}</label>
         <input id="da-plant-capacity" type="number" inputMode="decimal" min="0.01" step="any" value={capacity} onChange={e => setCapacity(e.target.value)} placeholder="5.0" required disabled={saving || disabled} />
-        <div role="group" aria-label="System type" className="da-form">
-          <label>System type</label>
-          <div className="da-switch" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
-            {SYSTEM_TYPES.map(item => <button key={item.value} type="button" aria-pressed={systemType === item.value} disabled={saving || disabled} onClick={() => setSystemType(item.value)}>{item.label}</button>)}
+        <div role="group" aria-label={t("System type")} className="da-form">
+          <label>{t("System type")}</label>
+          <div className="da-switch da-three">
+            {SYSTEM_TYPES.map(item => <button key={item.value} type="button" aria-pressed={systemType === item.value} disabled={saving || disabled} onClick={() => setSystemType(item.value)}>{t(item.label)}</button>)}
           </div>
         </div>
-        <button type="submit" className="da-primary" disabled={saving || disabled || !systemType}>{saving ? "Saving…" : "Save solar system"}</button>
+        <button type="submit" className="da-primary" disabled={saving || disabled || !systemType}>{t(saving ? "Saving…" : "Save solar system")}</button>
       </form>}
-      {error && <p role="alert" className="da-message da-error">{error}</p>}
-      {notice && <p role="status" className="da-message">{notice}</p>}
+      {error && <p role="alert" className="da-message da-error">{t(error)}</p>}
+      {notice && <p role="status" className="da-message">{t(notice)}</p>}
     </>
   );
 }
@@ -100,7 +126,18 @@ type InverterBrand = (typeof INVERTER_BRANDS)[number];
 type RegistrationRequest = { id: string; brand: string; model: string; serial_number: string; status: string };
 type RegisteredInverter = { id: string; brand: string; model: string | null; status: string };
 
+const REQUEST_STATUSES: Record<string, string> = {
+  pending: "Pending ownership verification",
+  approved: "Request approved · Connection status is separate",
+  rejected: "Request rejected",
+};
+const DEVICE_STATUSES: Record<string, string> = {
+  online: "Online", offline: "Offline", active: "Active", inactive: "Inactive",
+  pending: "Pending", connected: "Connected", disconnected: "Disconnected", unknown: "Status unavailable",
+};
+
 function InverterRegistration({ owner, plantId, disabled }: { owner: string; plantId: string; disabled: boolean }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [brand, setBrand] = useState<InverterBrand | null>(null);
   const [model, setModel] = useState("");
@@ -165,29 +202,38 @@ function InverterRegistration({ owner, plantId, disabled }: { owner: string; pla
     finally { pending.current = false; if (mounted.current) setSaving(false); }
   }
 
-  return <div style={{ display: "grid", gap: 10, marginTop: 10, minWidth: 0 }}>
-    {loadState === "loading" ? <p className="da-note" role="status">Loading devices…</p> : loadState === "error" ? <div><p className="da-note" role="alert">Could not load devices or requests.</p><button type="button" className="da-text" onClick={() => setRetry(n => n + 1)}>Retry</button></div> : <>
-      {devices.length === 0 && <p className="da-note">No registered inverter yet.</p>}
-      {devices.map(d => <div key={d.id} style={{ overflowWrap: "anywhere" }}><strong>{d.brand} {d.model || ""}</strong><span>Registered device · {d.status}</span></div>)}
-      {requests.map(r => <div key={r.id} style={{ borderTop: "1px solid rgba(100,120,110,.2)", paddingTop: 8, overflowWrap: "anywhere" }}><strong>{r.brand} · {r.model}</strong><span>Serial: {r.serial_number}</span><span>{r.status === "pending" ? "Pending ownership verification" : r.status === "approved" ? "Request approved — connection status is separate" : "Request rejected"}</span></div>)}
+  return <div className="da-devices">
+    {loadState === "loading" ? <p className="da-note" role="status">{t("Loading devices…")}</p> : loadState === "error" ?
+      <div><p className="da-note" role="alert">{t("Could not load devices or requests.")}</p><button type="button" className="da-text" onClick={() => setRetry(n => n + 1)}>{t("Retry")}</button></div> : <>
+        {devices.length === 0 && <p className="da-note">{t("No registered inverter yet.")}</p>}
+        {devices.map(d => <div key={d.id} className="da-device">
+          <strong><bdi>{d.brand} {d.model}</bdi></strong>
+          <span>{t("Registered device")} · {t(DEVICE_STATUSES[d.status] ?? "Status unavailable")}</span>
+        </div>)}
+        {requests.map(r => <div key={r.id} className="da-device">
+          <strong><bdi>{r.brand} · {r.model}</bdi></strong>
+          <span>{t("Serial number")} · <bdi dir="ltr">{r.serial_number}</bdi></span>
+          <span>{t(REQUEST_STATUSES[r.status] ?? "Status unavailable")}</span>
+        </div>)}
     </>}
-    <button type="button" className="da-secondary" disabled={disabled || saving} aria-expanded={open} aria-controls={`${prefix}-form`} onClick={() => { setOpen(v => !v); setError(""); setNotice(""); }}>{open ? "Cancel" : "+ Add inverter"}</button>
+    <button type="button" className="da-secondary" disabled={disabled || saving} aria-expanded={open} aria-controls={`${prefix}-form`} onClick={() => { setOpen(v => !v); setError(""); setNotice(""); }}>{t(open ? "Cancel" : "Add inverter")}</button>
     {open && <form id={`${prefix}-form`} className="da-form" onSubmit={save}>
-      <h2>Register inverter</h2><p className="da-note">Use the exact model and serial number on the device label. Registration does not connect the inverter.</p>
-      <div role="group" aria-label="Manufacturer" className="da-form"><label>Manufacturer</label>
-      {INVERTER_BRANDS.map(b => <button key={b} type="button" className={brand === b ? "da-primary" : "da-secondary"} aria-pressed={brand === b} onClick={() => setBrand(b)} disabled={disabled || saving}>{b}</button>)}
+      <h2>{t("Register inverter")}</h2><p className="da-note">{t("Use the exact model and serial number on the device label. Registration does not connect the inverter.")}</p>
+      <div role="group" aria-label={t("Manufacturer")} className="da-form"><label>{t("Manufacturer")}</label>
+      <div className="da-brands">{INVERTER_BRANDS.map(b => <button key={b} type="button" className={brand === b ? "da-primary" : "da-secondary"} aria-pressed={brand === b} onClick={() => setBrand(b)} disabled={disabled || saving}>{b}</button>)}</div>
       </div>
-      <label htmlFor={`${prefix}-model`}>Inverter model</label><input id={`${prefix}-model`} value={model} onChange={e => setModel(e.target.value)} placeholder="Exact model from device label" maxLength={100} required disabled={disabled || saving} />
-      <label htmlFor={`${prefix}-serial`}>Inverter serial number</label><input id={`${prefix}-serial`} value={serial} onChange={e => setSerial(e.target.value)} placeholder="Device serial number" maxLength={100} required disabled={disabled || saving} autoComplete="off" />
-      <label htmlFor={`${prefix}-logger`}>Data logger serial (optional)</label><input id={`${prefix}-logger`} value={logger} onChange={e => setLogger(e.target.value)} placeholder="Logger serial number" maxLength={100} disabled={disabled || saving} autoComplete="off" />
-      <button className="da-primary" type="submit" disabled={disabled || saving || !brand}>{saving ? "Submitting…" : "Submit registration request"}</button>
+      <label htmlFor={`${prefix}-model`}>{t("Inverter model")}</label><input id={`${prefix}-model`} dir="auto" value={model} onChange={e => setModel(e.target.value)} placeholder={t("Exact model from device label")} maxLength={100} required disabled={disabled || saving} />
+      <label htmlFor={`${prefix}-serial`}>{t("Inverter serial number")}</label><input id={`${prefix}-serial`} dir="auto" value={serial} onChange={e => setSerial(e.target.value)} placeholder={t("Device serial number")} maxLength={100} required disabled={disabled || saving} autoComplete="off" />
+      <label htmlFor={`${prefix}-logger`}>{t("Data logger serial (optional)")}</label><input id={`${prefix}-logger`} dir="auto" value={logger} onChange={e => setLogger(e.target.value)} placeholder={t("Logger serial number")} maxLength={100} disabled={disabled || saving} autoComplete="off" />
+      <button className="da-primary" type="submit" disabled={disabled || saving || !brand}>{t(saving ? "Submitting…" : "Submit registration request")}</button>
     </form>}
-    {error && <p className="da-message da-error" role="alert">{error}</p>}
-    {notice && <p className="da-message" role="status">{notice}</p>}
+    {error && <p className="da-message da-error" role="alert">{t(error)}</p>}
+    {notice && <p className="da-message" role="status">{t(notice)}</p>}
   </div>;
 }
 
 export function AccountScreen() {
+  const { t, lang } = useI18n();
   const { session, loading, configured } = useAuth();
   const nav = useNav();
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -249,10 +295,8 @@ export function AccountScreen() {
     if (!supabase || busy) return;
     setBusy(true); setError(""); setNotice("");
     try {
-     if (session?.access_token) {
-  await unregisterDeviceToken(session.access_token);
-}
- const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (session?.access_token) await unregisterDeviceToken(session.access_token);
+      const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
       setPlants([]); setLoadedOwner(undefined); setEmail(""); setPassword(""); setMode("login");
       setNotice("You have been signed out.");
@@ -265,49 +309,57 @@ export function AccountScreen() {
   };
 
   return (
-    <SubScreen title="DESUN Account" sub="Your energy. Your account.">
+    <SubScreen title={t("DESUN Account")}>
       <div className="desun-account">
-        <div className="da-hero">
+        <header className="da-hero">
           <DesunLogo dark size={25} />
-          <span className="da-eyebrow">CUSTOMER ACCESS</span>
-          <h1>{session ? "Your solar systems" : "Power your tomorrow."}</h1>
-          <p>{session ? "Manage your account and view installations assigned to you." : "Sign in to your DESUN account or create a new one."}</p>
-        </div>
-        {loading ? <p role="status" className="da-panel">Checking your account…</p> : !configured ? (
-          <div className="da-panel"><h2>Account connection unavailable</h2><p>The application needs its public Supabase configuration. You can still browse DESUN and use the demonstration monitor.</p></div>
+          <div>
+            <h1>{t(session ? "Your solar systems" : "Customer account")}</h1>
+            <p>{t(session ? "Manage your installations and inverter registrations." : "Sign in to your DESUN account or create a new one.")}</p>
+          </div>
+        </header>
+        {loading ? <p role="status" className="da-panel">{t("Checking your account…")}</p> : !configured ? (
+          <section className="da-panel"><h2>{t("Account connection unavailable")}</h2><p>{t("Account access is unavailable. You can still browse DESUN and explore the public demo monitor.")}</p></section>
         ) : session ? (
           <>
-            <section className="da-panel"><span className="da-eyebrow">SIGNED IN</span><h2 className="da-email">{session.user.email || "DESUN customer"}</h2><button className="da-secondary" disabled={busy} onClick={signOut}>{busy ? "Signing out…" : "Sign out"}</button></section>
+            <section className="da-panel"><p className="da-kicker">{t("Signed in as")}</p><h2 className="da-email"><bdi>{session.user.email || t("DESUN customer")}</bdi></h2><button className="da-secondary" disabled={busy} onClick={signOut}>{t(busy ? "Signing out…" : "Sign out")}</button></section>
             <section className="da-panel">
-              <div className="da-heading"><h2>My solar systems</h2><button className="da-text" onClick={() => setRetry(n => n + 1)}>Refresh</button></div>
-              {plantsState === "loading" || loadedOwner !== owner ? <p role="status">Loading your systems…</p> : plantsState === "error" ? <p role="alert">Could not load your systems. Check the database connection and try Refresh.</p> : plants.length === 0 ? <p>No systems added yet. Add your first solar installation below.</p> : plants.map(plant => (
-                <div className="da-plant" key={`${owner}-${plant.id}`}><strong>{plant.name}</strong><span>{plant.location || "Location unavailable"} · {plant.capacity_kw == null ? "Capacity unavailable" : `${plant.capacity_kw} kW`}</span><span>{systemLabel(plant.system_type)}</span><InverterRegistration owner={session.user.id} plantId={plant.id} disabled={busy} /></div>
+              <div className="da-heading"><h2>{t("My solar systems")}</h2><button className="da-text" onClick={() => setRetry(n => n + 1)}><IconRefresh size={15} />{t("Refresh")}</button></div>
+              {plantsState === "loading" || loadedOwner !== owner ? <p role="status">{t("Loading your systems…")}</p> : plantsState === "error" ? <p role="alert">{t("Could not load your systems. Check your connection and select Refresh.")}</p> : plants.length === 0 ? <p>{t("No systems added yet. Add your first solar installation below.")}</p> : plants.map(plant => (
+                <div className="da-plant" key={`${owner}-${plant.id}`}>
+                  <h3><bdi>{plant.name}</bdi></h3>
+                  <p><bdi>{plant.location || t("Location unavailable")}</bdi> · {plant.capacity_kw == null ? t("Capacity unavailable") : t("{capacity} kW", { capacity: plant.capacity_kw.toLocaleString(lang, { maximumFractionDigits: 6 }) })}</p>
+                  <p>{t(systemLabel(plant.system_type))}</p>
+                  <InverterRegistration owner={session.user.id} plantId={plant.id} disabled={busy} />
+                </div>
               ))}
               <AddSolarSystem key={session.user.id} owner={session.user.id} disabled={busy} onSaved={() => setRetry(n => n + 1)} />
-              <p className="da-note">Your installations are listed here. The Monitor still displays demo data until per-device access is implemented.</p>
+              <p className="da-note">{t("Open Monitor to check device connection status and available readings.")}</p>
             </section>
           </>
         ) : (
           <section className="da-panel">
-            <div className="da-switch" role="group" aria-label="Account action">
-              <button type="button" aria-pressed={mode === "login"} disabled={busy} onClick={() => changeMode("login")}>Sign in</button>
-              <button type="button" aria-pressed={mode === "signup"} disabled={busy} onClick={() => changeMode("signup")}>Create account</button>
+            <div className="da-switch" role="group" aria-label={t("Account action")}>
+              <button type="button" aria-pressed={mode === "login"} disabled={busy} onClick={() => changeMode("login")}>{t("Sign in")}</button>
+              <button type="button" aria-pressed={mode === "signup"} disabled={busy} onClick={() => changeMode("signup")}>{t("Create account")}</button>
             </div>
-            <h2>{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+            <h2>{t(mode === "login" ? "Welcome back" : "Create your account")}</h2>
             <form className="da-form" onSubmit={submit}>
-              <label htmlFor="da-email">Email address</label>
-              <input id="da-email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required disabled={busy} />
-              <label htmlFor="da-password">Password</label>
-              <div className="da-password"><input id="da-password" type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required disabled={busy} /><button type="button" className="da-text" onClick={() => setShow(v => !v)} aria-pressed={show}>{show ? "Hide" : "Show"}</button></div>
-              {mode === "signup" && <p className="da-note">Use at least 8 characters. Email confirmation may be required.</p>}
-              <button className="da-primary" disabled={busy} type="submit">{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
+              <label htmlFor="da-email">{t("Email address")}</label>
+              <input id="da-email" type="email" value={email} dir="ltr" onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required disabled={busy} />
+              <label htmlFor="da-password">{t("Password")}</label>
+              <div className="da-password"><input id="da-password" type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required disabled={busy} /><button type="button" className="da-text" onClick={() => setShow(v => !v)} aria-pressed={show}>{t(show ? "Hide" : "Show")}</button></div>
+              {mode === "signup" && <p className="da-note">{t("Use at least 8 characters. Email confirmation may be required.")}</p>}
+              <button className="da-primary" disabled={busy} type="submit">{t(busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account")}</button>
             </form>
           </section>
         )}
-        {error && <p className="da-message da-error" role="alert">{error}</p>}
-        {notice && <p className="da-message" role="status">{notice}</p>}
-        <button className="da-secondary" onClick={() => nav.switchTab("monitor")}>Open demo monitor</button>
-        <button className="da-text da-back" onClick={() => nav.switchTab("more")}>Back to More</button>
+        {error && <p className="da-message da-error" role="alert">{t(error)}</p>}
+        {notice && <p className="da-message" role="status">{t(notice)}</p>}
+        <div className="da-links">
+          <button className="da-secondary" onClick={() => nav.switchTab("monitor")}><IconMonitorChart size={18} />{t(session ? "Open Monitor" : "Open demo monitor")}</button>
+          <button className="da-text" onClick={() => nav.switchTab("more")}><IconChevronLeft size={16} />{t("Back to More")}</button>
+        </div>
       </div>
     </SubScreen>
   );
