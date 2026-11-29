@@ -1,3 +1,4 @@
+import { PasswordEye, PasswordStrength } from "./components/desun-polish/Polish";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./auth";
 import { supabase } from "./supabaseClient";
@@ -240,6 +241,7 @@ export function AccountScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
+  const [rejectCount, setRejectCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -287,7 +289,7 @@ export function AccountScreen() {
         if (error) throw error;
       }
       setPassword(""); setShow(false);
-    } catch (e) { setError(messageOf(e)); }
+    } catch (e) { setError(messageOf(e)); setRejectCount(n => n + 1); }
     finally { setBusy(false); }
   }
 
@@ -344,11 +346,12 @@ export function AccountScreen() {
               <button type="button" aria-pressed={mode === "signup"} disabled={busy} onClick={() => changeMode("signup")}>{t("Create account")}</button>
             </div>
             <h2>{t(mode === "login" ? "Welcome back" : "Create your account")}</h2>
-            <form className="da-form" onSubmit={submit}>
+            <form className="da-form" onSubmit={submit} data-rejected={Boolean(error && rejectCount) ? "true" : undefined}>
               <label htmlFor="da-email">{t("Email address")}</label>
               <input id="da-email" type="email" value={email} dir="ltr" onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required disabled={busy} />
               <label htmlFor="da-password">{t("Password")}</label>
-              <div className="da-password"><input id="da-password" type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required disabled={busy} /><button type="button" className="da-text" onClick={() => setShow(v => !v)} aria-pressed={show}>{t(show ? "Hide" : "Show")}</button></div>
+              <div className="da-password"><input id="da-password" aria-describedby={mode === "signup" ? "desun-strength-note" : undefined} type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required disabled={busy} /><PasswordEye show={show} onToggle={() => setShow(v => !v)} disabled={busy}/></div>
+              {mode === "signup" && <PasswordStrength value={password}/>}
               {mode === "signup" && <p className="da-note">{t("Use at least 8 characters. Email confirmation may be required.")}</p>}
               <button className="da-primary" disabled={busy} type="submit">{t(busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account")}</button>
             </form>

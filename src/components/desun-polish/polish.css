@@ -1,0 +1,111 @@
+/* DESUN v3 · UI Moments adaptations under MIT; see UI-MOMENTS-LICENSE.txt. */
+/* Coherent glass material across semantic surfaces, not photos/data plots. */
+:root { --desun-glass-fill: rgba(255,255,255,.58); --desun-glass-rim: rgba(255,255,255,.95); --desun-glass-shadow: 0 8px 25px rgba(25,53,95,.08), inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 2px rgba(86,116,157,.12); }
+html[data-theme="dark"] { --desun-glass-fill: rgba(39,48,61,.65); --desun-glass-rim: rgba(200,221,255,.15); --desun-glass-shadow: 0 8px 24px rgba(0,0,0,.24), inset 0 1px 1px rgba(255,255,255,.15), inset 0 -1px 2px rgba(160,190,240,.06); }
+html body { background: radial-gradient(ellipse at 95% 10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 46%), radial-gradient(ellipse at 0% 85%, color-mix(in srgb,var(--accent) 6%, transparent), transparent 45%), var(--bg); background-attachment: fixed; }
+html .app { background: transparent; }
+/* Explicit allow-list keeps charts, imagery, semantic warnings and primary actions legible. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  html .app :is(.pf-across,.pf-why,.pf-callout,.pf-sol-card,.pf-project-card,.pf-result,.pf-factory,.pf-detail-intro,.pf-shortcut,.pf-search,.pf-secondary,.pf-icon,.pf-language,.more-card,.more-legal-section,.more-service,.da-panel,.da-plant,.da-secondary,.ds-form-panel,.glass-sheet,.glass-surface,.card,.mon-chart,.mon-performance,.mon-totals,.mon-impact,.dm .panel:not(.energy-flow):not(.flow-panel),.dm .cm-metric,.desun-ai-window,.ai-suggestion,.prefs-options,.da-switch) {
+    background-color: var(--desun-glass-fill); background-image: linear-gradient(142deg,color-mix(in srgb,var(--desun-glass-rim) 42%,transparent),transparent 52%); border-color: var(--glass-edge); box-shadow: var(--desun-glass-shadow); -webkit-backdrop-filter: blur(12px) saturate(145%); backdrop-filter: blur(12px) saturate(145%);
+  }
+  html .app :is(.pf-filters button:not([aria-pressed=true]), .pf-reference-list button, .prefs-options button:not([aria-pressed=true]), .dm .secondary) { background-color:var(--desun-glass-fill); border-color:var(--glass-edge); box-shadow:inset 0 1px 1px var(--desun-glass-rim); }
+  html .app :is(.da-switch button[aria-pressed=true],.prefs-options button[aria-pressed=true]) { background:color-mix(in srgb,var(--accent-tint) 68%,var(--surface)); box-shadow:inset 0 1px 1px var(--desun-glass-rim),0 2px 5px #0000000c; }
+  html .app .dm :is(.energy-flow,.flow-panel,.flow-hero,.energy-panel,.hero-panel) { backdrop-filter:none; -webkit-backdrop-filter:none; }
+}
+/* Restore the old editorial Home look, using the existing photos and routes. */
+.app[data-route="home"] .pf-screen { --pf-gap:24px; }
+.app[data-route="home"] .pf-home-hero { color:var(--ink); background:#e7eef6; min-height:clamp(430px,43vw,590px); border-radius:0; align-items:center; }
+.app[data-route="home"] .pf-home-hero .pf-hero-photo { object-position: right center; }
+.app[data-route="home"] .pf-home-hero::before { background:linear-gradient(90deg,#f2f7fbea 0%,#f2f7fbdc 32%,#f2f7fb8c 56%,#f2f7fb00 86%); }
+.app[data-route="home"] .pf-home-hero .pf-hero-copy { max-width:660px; }
+.app[data-route="home"] .pf-home-hero h1 { font-weight:400; color:#263849; max-width:13ch; }
+.app[data-route="home"] .pf-home-hero h1 em { color:#243748; font-weight:800; }
+.app[data-route="home"] .pf-home-hero .pf-kicker { color:#445b73; display:block; letter-spacing:.19em; white-space:normal; }
+.app[data-route="home"] .pf-home-hero .pf-kicker::before { display:none; }
+.app[data-route="home"] .pf-home-hero .pf-hero-copy > p:not(.pf-kicker) { color:#30465d; font-weight:500; }
+.app[data-route="home"] .pf-home-hero .pf-actions { flex-direction:column; align-items:flex-start; gap:10px; }
+.app[data-route="home"] .pf-home-hero .pf-primary { border-radius:999px; padding:14px 22px; }
+.app[data-route="home"] .pf-home-hero .pf-link { color:#243e57; border-bottom:1px solid #58718b; }
+.app[data-route="home"] .pf-section-head h2,.app[data-route="home"] .pf-why h2 { font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+.app[data-route="home"] .pf-shortcuts { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
+.app[data-route="home"] .pf-shortcut { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:91px; padding:8px 4px; border:0; border-radius:0; border-inline-end:1px solid var(--line); background:transparent; box-shadow:none; text-align:center; backdrop-filter:none; }
+.app[data-route="home"] .pf-shortcut:last-child { border-inline-end:0; }
+.app[data-route="home"] .pf-action-icon { background:transparent; }
+.app[data-route="home"] .pf-shortcut strong { font-size:clamp(10px,2.65vw,14px); }
+.app[data-route="home"] .pf-shortcut-arrow { display:none; }
+.app[data-route="home"] .pf-impact { color:#fff; background:#192d43; margin-inline:calc(-1 * var(--pf-gutter)); padding:23px var(--pf-gutter); }
+.app[data-route="home"] .pf-impact :is(.pf-kicker,.pf-metrics span) { color:#e3eaf4; }
+.app[data-route="home"] .pf-feature { border-radius:0; }
+.app[data-route="home"] .pf-savings { border-radius:0; align-items:center; color:#21364d; background:#e7edf2; }
+.app[data-route="home"] .pf-savings::before { background:linear-gradient(90deg,#f3f7f9f5 0%,#f3f7f9e5 32%,#f3f7f94a 70%,transparent); }
+.app[data-route="home"] .pf-savings p { color:#40576d; max-width:28ch; }
+.app[data-route="home"] .pf-savings .pf-light-link { color:#225bab; }
+.app[data-route="home"] .pf-why { border:0; box-shadow:none; background:transparent; padding:0; backdrop-filter:none; }
+.app[data-route="home"] .pf-why ul { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; width:100%; text-align:center; }
+.app[data-route="home"] .pf-why li { display:block; padding:5px; font-size:clamp(9px,2.3vw,13px); border-inline-end:1px solid var(--line); }
+.app[data-route="home"] .pf-why li:last-child { border:0; }
+.app[data-route="home"] .pf-why li svg { display:none; }
+[dir=rtl] .app[data-route="home"] .pf-savings::before { transform:scaleX(-1); }
+html[data-theme="dark"] .app[data-route="home"] .pf-home-hero::before { background:linear-gradient(90deg,#142438f5,#142438c9 40%,#14243800 94%); }
+html[data-theme="dark"] .app[data-route="home"] .pf-home-hero :is(h1,h1 em,.pf-kicker,.pf-hero-copy > p:not(.pf-kicker),.pf-link) { color:#f1f5fb; }
+html[data-theme="dark"] .app[data-route="home"] .pf-savings::before { background:linear-gradient(90deg,#142438f5,#142438c9 40%,#14243800 94%); }
+html[data-theme="dark"] .app[data-route="home"] .pf-savings :is(h3,p,.pf-light-link) { color:#f1f5fb; }
+@media (max-width:639px) {
+ .app[data-route="home"] .pf-head { margin-inline:0; }
+ .app[data-route="home"] .pf-home-hero { margin-inline:calc(-1 * var(--pf-gutter)); min-height:clamp(430px,119vw,550px); align-items:center; }
+ .app[data-route="home"] .pf-home-hero .pf-hero-copy { padding:30px var(--pf-gutter); }
+ .app[data-route="home"] .pf-home-hero h1 { font-size:clamp(36px,10vw,48px); }
+ .app[data-route="home"] .pf-home-hero .pf-hero-photo { object-position:62% center; }
+ .app[data-route="home"] .pf-home-pair { gap:22px; }
+ .app[data-route="home"] .pf-feature,.app[data-route="home"] .pf-savings { width:calc(100% + 2 * var(--pf-gutter)); margin-inline:calc(-1 * var(--pf-gutter)); min-height:220px; }
+ .app[data-route="home"] .pf-why { gap:10px; }
+}
+/* Original eye and four-segment strength interaction. */
+.desun-strength { display:grid; gap:6px; margin-block:3px 5px; --tone:#b32632; }
+.desun-strength[data-level="2"] { --tone:#a56b13; }
+.desun-strength[data-level="3"] { --tone:var(--accent); }
+.desun-strength[data-level="4"] { --tone:#16824b; }
+html[data-theme="dark"] .desun-strength { --tone:#ff9d9d; }
+html[data-theme="dark"] .desun-strength[data-level="2"] { --tone:#ffd28a; }
+html[data-theme="dark"] .desun-strength[data-level="3"] { --tone:var(--accent); }
+html[data-theme="dark"] .desun-strength[data-level="4"] { --tone:#86dba8; }
+.desun-strength-bars { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.desun-strength-bars i { height:5px; border-radius:9px; background:var(--line-2); transition:background .2s ease; }
+.desun-strength-bars i[data-on=true] { background:var(--tone); }
+.desun-strength-note { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--ink-2); }
+.desun-strength-note strong { color:var(--tone); }
+.desun-account .da-password .desun-password-eye { width:44px; min-height:44px; margin-inline-end:3px; padding:0; }
+.desun-password-eye svg { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.desun-password-eye .lid { transform-box:fill-box; transform-origin:center; }
+.desun-password-eye .slash { opacity:1; transition:opacity .16s; }
+.desun-password-eye[aria-pressed=true] .slash { opacity:0; }
+@keyframes desun-reject { 0%,100%{transform:translateX(0)} 18%,55%{transform:translateX(-5px)} 36%,73%{transform:translateX(5px)} }
+.da-form[data-rejected=true] .da-password { animation:desun-reject .34s ease; }
+/* Paper Fold, from UI Moments (MIT). */
+.desun-fold-status { min-height:210px; display:grid; justify-items:center; align-content:center; gap:6px; color:var(--ink-2); font-size:13px; }
+.um-paper-fold { display:grid; position:relative; place-items:center; width:var(--size); max-width:80vw; aspect-ratio:1; color:var(--color); perspective:calc(var(--size)*1.7); transform-style:preserve-3d; }
+.um-paper-fold .leaf { grid-area:1/1; width:55%; height:65%; border:1px solid currentColor; border-radius:8% 18% 16% 9%; background:color-mix(in srgb,currentColor var(--ink),transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 16%,transparent); transform-origin:8% 88%; transform:translate(18%,var(--shift)) rotateZ(-38deg) rotateY(0deg); animation:um-open-leaf var(--period) cubic-bezier(.58,.03,.24,.99) var(--delay) infinite; }
+.um-paper-fold .leaf-back { --shift:14%; --delay:-0.03s; --ink:20%; }
+.um-paper-fold .leaf-middle { --shift:0%; --delay:calc(var(--period)*-.065); --ink:37%; }
+.um-paper-fold .leaf-front { --shift:-14%; --delay:calc(var(--period)*-.13); --ink:67%; }
+.um-paper-fold .leaf-front::after { content:''; position:absolute; inset:16% 20% 66%; border-block:1px solid currentColor; opacity:.55; }
+@keyframes um-open-leaf { 0%,15%,90%,100%{transform:translate(18%,var(--shift)) rotateZ(-38deg) rotateY(0deg)} 49%{transform:translate(22%,calc(var(--shift)*1.55 - 12%)) rotateZ(-52deg) rotateY(-68deg)} 72%{transform:translate(18%,var(--shift)) rotateZ(-34deg) rotateY(8deg)} }
+/* Lightweight splash; optional generated footage can be added later. */
+.desun-brand-intro { position:fixed; z-index:9999; inset:0; display:flex; flex-direction:column; gap:24px; align-items:center; justify-content:center; overflow:hidden; isolation:isolate; pointer-events:none; background:#f2f6fb; color:#324c6a; animation:desun-intro-out 2.3s both; }
+html[data-theme="dark"] .desun-brand-intro { background:#101e30; color:#d3e2f9; }
+.desun-brand-intro img { display:block; width:min(67vw,330px); height:auto; position:relative; z-index:2; animation:desun-logo-in 1.15s cubic-bezier(.18,.8,.24,1) both; }
+html[data-theme="dark"] .desun-brand-intro img { background:#fff; padding:12px 16px; border-radius:12px; }
+.desun-brand-intro video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; opacity:.64; pointer-events:none; }
+html:not([data-theme="dark"]) .desun-brand-intro video { opacity:.16; mix-blend-mode:screen; }
+.desun-brand-intro > span { font-size:11px; font-weight:650; letter-spacing:.14em; text-transform:uppercase; text-align:center; animation:desun-logo-in 1.15s .22s both; }
+.desun-intro-light { position:absolute; z-index:-1; inset:-35%; background:linear-gradient(115deg,transparent 38%,rgba(111,166,239,.15) 49%,rgba(255,255,255,.33) 51%,transparent 61%); transform:translateX(-65%); animation:desun-light-sweep 1.85s ease-in-out both; }
+@keyframes desun-light-sweep { to { transform:translateX(65%); } }
+@keyframes desun-logo-in { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:none; } }
+@keyframes desun-intro-out { 0%,78%{opacity:1} 100%{opacity:0} }
+.app .desun-route-enter { animation:desun-route-in .2s ease-out both; }
+@keyframes desun-route-in { from { opacity:.65 } to { opacity:1 } }
+/* Focus, no fake waits, accessible motion settings. */
+.app :is(button,input,textarea,select,a):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { .desun-brand-intro { display:none; } .desun-route-enter,.da-form[data-rejected=true] .da-password,.um-paper-fold .leaf { animation:none !important; } .desun-strength-bars i,.desun-password-eye .slash { transition:none; } }
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) { html .app :is(.pf-across,.pf-why,.pf-callout,.pf-sol-card,.pf-project-card,.pf-result,.pf-factory,.pf-detail-intro,.pf-shortcut,.pf-search,.pf-secondary,.pf-icon,.pf-language,.more-card,.more-legal-section,.more-service,.da-panel,.da-plant,.da-secondary,.ds-form-panel,.glass-sheet,.glass-surface,.card,.mon-chart,.mon-performance,.mon-totals,.mon-impact,.dm .panel:not(.energy-flow):not(.flow-panel),.dm .cm-metric,.desun-ai-window,.ai-suggestion,.prefs-options,.da-switch) { background:var(--surface); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; } }

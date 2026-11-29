@@ -1,0 +1,70 @@
+/* DESUN navigation integration. Keep original layout, safe areas and buttons. */
+.desun-liquid-definition { position:absolute; inset:0; width:0; height:0; pointer-events:none; }
+.desun-liquid-defs { position:absolute; width:0; height:0; pointer-events:none; }
+.app .tabbar.desun-liquid-nav { border-color:var(--glass-edge); }
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .app .tabbar.desun-liquid-nav {
+    background:color-mix(in srgb,var(--surface) 68%,transparent);
+    -webkit-backdrop-filter:blur(14px) saturate(135%);
+    backdrop-filter:blur(14px) saturate(135%);
+    box-shadow:inset 0 1px 0 var(--rim), inset 0 -1px 1px var(--glass-edge), var(--glass-shadow);
+  }
+  html[data-theme="dark"] .app .tabbar.desun-liquid-nav { background:color-mix(in srgb,var(--surface) 78%,transparent); }
+}
+@supports (backdrop-filter:blur(8px) url("#desun-nav-refraction")) {
+  .app .tabbar.desun-liquid-nav:has(> .desun-liquid-definition[data-refraction="true"]) {
+    backdrop-filter:blur(8px) saturate(135%) url("#desun-nav-refraction");
+  }
+}
+.app .tabbar.desun-liquid-nav .tab:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+@media (prefers-reduced-transparency:reduce), (forced-colors:active) {
+  .app .tabbar.desun-liquid-nav, html[data-theme="dark"] .app .tabbar.desun-liquid-nav,
+  .app .tabbar.desun-liquid-nav:has(> .desun-liquid-definition[data-refraction="true"]) {
+    background:var(--surface); backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+}
+
+/* DESUN visible glass refinement v2 */
+.app nav.tabbar.desun-liquid-nav {
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.66), inset 0 -1px 1px rgba(90,120,165,.18), 0 5px 18px rgba(25,45,80,.12);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .app nav.tabbar.desun-liquid-nav {
+    background: color-mix(in srgb, var(--surface) 32%, transparent);
+    -webkit-backdrop-filter: blur(5px) saturate(155%);
+    backdrop-filter: blur(5px) saturate(155%);
+  }
+  html[data-theme="dark"] .app nav.tabbar.desun-liquid-nav {
+    background: color-mix(in srgb, var(--surface) 49%, transparent);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.24), inset 0 -1px 1px rgba(255,255,255,.08), 0 5px 18px rgba(0,0,0,.3);
+  }
+}
+@supports (backdrop-filter:blur(1px) url("#desun-nav-refraction")) {
+  .app nav.tabbar.desun-liquid-nav:has(> .desun-liquid-definition[data-refraction="true"]) {
+    backdrop-filter: blur(2px) saturate(155%) url("#desun-nav-refraction");
+  }
+}
+@media (min-width:800px) {
+  .app nav.tabbar.desun-liquid-nav {
+    width: calc(100% - 28px);
+    margin-inline: auto;
+    border-radius: 20px;
+  }
+}
+.app nav.tabbar.desun-liquid-nav .tab.active {
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--accent-tint) 76%, transparent);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.30);
+}
+@media (prefers-reduced-transparency:reduce), (forced-colors:active) {
+  .app nav.tabbar.desun-liquid-nav,
+  html[data-theme="dark"] .app nav.tabbar.desun-liquid-nav,
+  .app nav.tabbar.desun-liquid-nav:has(> .desun-liquid-definition[data-refraction="true"]) {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

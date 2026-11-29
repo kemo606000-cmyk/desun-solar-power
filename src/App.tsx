@@ -1,3 +1,5 @@
+import { BrandIntro, PaperFold } from "./components/desun-polish/Polish";
+import NavigationGlass from "./components/desun-liquid-glass/NavigationGlass";
 import { useEffect, useState } from "react";
 import { NavProvider, useNav } from "./nav";
 import { ToastProvider } from "./ui";
@@ -84,7 +86,8 @@ function Shell() {
   return <div className={`app${showTabbar ? " has-dock" : ""}`} data-route={nav.route.name}>
     <button className="skip-link" onClick={() => document.getElementById("app-content")?.focus()}>{t("Skip to content")}</button>
     {offline && <div className="offline-banner" role="status"><IconOffline size={17}/>{t("You're offline — some features are unavailable")}</div>}
-    {showTabbar && <nav className="tabbar" aria-label={t("Main navigation")}>
+    {showTabbar && <nav className="tabbar desun-liquid-nav" aria-label={t("Main navigation")}>
+      <NavigationGlass />
       {TABS.map(({ id, label, icon: Icon }) =>
         <button key={id} type="button" className={`tab${nav.tab === id ? " active" : ""}`}
           aria-current={nav.tab === id ? "page" : undefined} aria-label={t(label)} onClick={() => nav.switchTab(id)}>
@@ -94,11 +97,12 @@ function Shell() {
       <button className="desktop-preferences" onClick={() => setPreferences(true)} aria-label={t("Display settings")}><IconGlobe size={19}/></button>
     </nav>}
     <div id="app-content" tabIndex={-1} role="main">
-      <Suspense fallback={<div className="route-loading" role="status">{t("Loading…")}</div>}>
-        <Router/>
+      <Suspense fallback={nav.route.name === "projects" || nav.route.name === "project" ? <PaperFold label={t("Loading projects…")} /> : <div className="route-loading" role="status">{t("Loading…")}</div>}>
+        <div className="desun-route-enter" key={nav.route.name}><Router/></div>
       </Suspense>
     </div>
     <AIAssistant/>
+    <BrandIntro/>
     <PreferencesSheet open={preferences} onClose={() => setPreferences(false)}/>
   </div>;
 }

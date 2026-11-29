@@ -1,8 +1,17 @@
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { askDesunAI } from "./aiApi";
+// Astryx components: Copyright (c) Meta Platforms, Inc. and affiliates. MIT.
+// See public/licenses/desun-astryx/ for the original notices.
+import { ChatComposer } from "@astryxdesign/core/Chat";
+import { ChatReasoning } from "@astryxdesign/lab";
+import { Theme } from "@astryxdesign/core/theme";
+import { neutralTheme } from "@astryxdesign/theme-neutral/built";
+import "@astryxdesign/core/astryx.css";
+import "@astryxdesign/lab/lab.css";
+import "@astryxdesign/theme-neutral/theme.css";
 import type { ChatTurn } from "./aiEngine";
 import {
-  IconArrowUp, IconBattery, IconChevronRight, IconFactory,
+  IconBattery, IconChevronRight, IconFactory,
   IconRefresh, IconStreetlight, IconSun, IconX,
 } from "./icons";
 import { useI18n } from "./i18n";
@@ -51,10 +60,21 @@ export function AIFloatingButton({ onClick, expanded = false }: { onClick: () =>
   );
 }
 
-type Message = ChatTurn & { failed?: boolean };
+type Message = ChatTurn & { failed?: boolean; elapsedMs?: number };
+
+function requestCopy(lang: string) {
+  return lang === "ar" ? {
+    waiting: "في انتظار رد DESUN AI من الخادم.", done: "تم استلام الرد من الخادم.", failed: "لم يكتمل الطلب.", label: "تم الرد", error: "فشل الطلب"
+  } : lang === "zh" ? {
+    waiting: "正在等待 DESUN AI 服务器响应。", done: "已收到服务器响应。", failed: "请求未完成。", label: "已响应", error: "请求失败"
+  } : {
+    waiting: "Waiting for the DESUN AI server to respond.", done: "Response received from the server.", failed: "The request did not complete.", label: "Response received", error: "Request failed"
+  };
+}
 
 export default function AIAssistant({ onClose }: { onClose?: () => void }) {
-  const { lang, t } = useI18n();
+  const { lang, t, resolvedTheme } = useI18n();
+  const copy = requestCopy(lang);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -63,6 +83,7 @@ export default function AIAssistant({ onClose }: { onClose?: () => void }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const requestVersion = useRef(0);
+  const busyRef = useRef(false);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -104,6 +125,7 @@ export default function AIAssistant({ onClose }: { onClose?: () => void }) {
   function reset() {
     // An answer already in flight belongs to the previous conversation.
     requestVersion.current++;
+    busyRef.current = false;
     setMessages([]);
     setInput("");
     setTyping(false);
@@ -111,7 +133,9 @@ export default function AIAssistant({ onClose }: { onClose?: () => void }) {
 
   async function ask(value: string) {
     const text = value.trim();
-    if (!text || typing) return;
+    if (!text || busyRef.current) return;
+    busyRef.current = true;
+    const started = performance.now();
     const version = ++requestVersion.current;
     const history = messages.filter(turn => !turn.failed);
     setInput("");
@@ -123,14 +147,17 @@ export default function AIAssistant({ onClose }: { onClose?: () => void }) {
       const answer = await askDesunAI(prompt, history);
       if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty AI response");
       if (version === requestVersion.current) {
-        setMessages(items => [...items, { role: "assistant", text: answer }]);
+        setMessages(items => [...items, { role: "assistant", text: answer, elapsedMs: performance.now() - started }]);
       }
     } catch {
       if (version === requestVersion.current) {
-        setMessages(items => [...items, { role: "assistant", text: "", failed: true }]);
+        setMessages(items => [...items, { role: "assistant", text: "", failed: true, elapsedMs: performance.now() - started }]);
       }
     } finally {
-      if (version === requestVersion.current) setTyping(false);
+      if (version === requestVersion.current) {
+        busyRef.current = false;
+        setTyping(false);
+      }
     }
   }
 
@@ -146,6 +173,7 @@ export default function AIAssistant({ onClose }: { onClose?: () => void }) {
         onCancel={event => { event.preventDefault(); close(); }}
         onClick={event => { if (event.target === event.currentTarget) close(); }}
       >
+        <Theme theme={neutralTheme} mode={resolvedTheme}>
         <div className="desun-ai-window">
           <header className="desun-ai-header">
             <span className="ai-brand-mark"><SolarMark /></span>
@@ -186,32 +214,33 @@ export default function AIAssistant({ onClose }: { onClose?: () => void }) {
               {messages.map((message, index) => (
                 <div key={index} className={`ai-message ai-message-${message.role}`}>
                   <span className="ai-visually-hidden">{message.role === "user" ? t("You said") : t("DESUN AI replied")} </span>
+                  {message.role === "assistant" && message.elapsedMs !== undefined && (
+                    <ChatReasoning className="desun-request-status" label={message.failed ? copy.error : copy.label}
+                      duration={`${(message.elapsedMs / 1000).toFixed(1)}s`}>
+                      {message.failed ? copy.failed : copy.done}
+                    </ChatReasoning>
+                  )}
                   <div dir="auto">{message.failed
                     ? t("DESUN AI couldn’t connect. Please try your question again.")
                     : renderFormattedMessage(message.text)}</div>
                 </div>
               ))}
             </div>
-            <div role="status" className="ai-status">
-              {typing && <span className="ai-typing"><i aria-hidden="true" />{t("Thinking…")}</span>}
-            </div>
+            <div role="status" className="ai-visually-hidden">{typing ? t("Thinking…") : ""}</div>
+            {typing && <div className="desun-request-pending">
+              <ChatReasoning className="desun-request-status" label={t("Thinking…")} isStreaming>
+                {copy.waiting}
+              </ChatReasoning>
+            </div>}
           </div>
 
-          <form className="desun-ai-composer" onSubmit={event => { event.preventDefault(); void ask(input); }}>
-            <input dir="auto" type="text" enterKeyHint="send" value={input}
-              aria-label={t("Message to DESUN AI")} placeholder={t("Ask DESUN AI…")}
-              onChange={event => setInput(event.target.value)}
-              onKeyDown={event => {
-                if (event.key === "Enter" && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)) {
-                  event.preventDefault();
-                }
-              }}
-            />
-            <button type="submit" className="ai-send" disabled={!input.trim() || typing} aria-label={t("Send message")}>
-              <IconArrowUp size={20} aria-hidden="true" />
-            </button>
-          </form>
+          <div className="desun-astryx-composer" role="group" aria-label={t("Message to DESUN AI")}>
+            <ChatComposer value={input} onChange={setInput}
+              placeholder={t("Ask DESUN AI…")} isDisabled={typing}
+              onSubmit={value => { void ask(value); }} />
+          </div>
         </div>
+        </Theme>
       </dialog>
     </>
   );
