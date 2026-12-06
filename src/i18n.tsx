@@ -20,7 +20,8 @@ function save(key: string, value: string) {
 }
 function language(): Language {
   const value = read(languageKey);
-  return value === "ar" || value === "zh" ? value : "en";
+  const matching = value?.toLowerCase().split(/[-_]/)[0];
+  return matching === "ar" || matching === "zh" ? matching : "en";
 }
 function themePreference(): ThemePreference {
   const value = read(themeKey);
@@ -65,7 +66,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     root.dir = lang === "ar" ? "rtl" : "ltr";
     root.dataset.theme = resolvedTheme;
     root.style.colorScheme = resolvedTheme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? "#13171c" : "#f5f7fa");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolvedTheme === "dark" ? "#0b1c27" : "#ebf4f8");
   }, [lang, resolvedTheme]);
 
   const setLang = useCallback((value: Language) => { save(languageKey, value); updateLang(value); }, []);

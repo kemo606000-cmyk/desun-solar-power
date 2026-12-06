@@ -2,6 +2,7 @@ import { getMonitorData } from "./monitoring.ts";
 import http from "node:http";
 import OpenAI from "openai";
 import "dotenv/config";
+import { startInverterRecording } from "./recordInverter.ts";
 import { startDemoRecording } from "./recordDemo.ts";
 import {
   getDemoHistory,
@@ -17,31 +18,31 @@ import { calculateSolarSizing } from "../src/solarSizing.ts";
 
 import { findInverterOptions } from "../src/inverterCatalog.ts";
 
-import { sendPushNotification } from "./notifications.ts";
+import { RequestError, clientIp, consumeQuota, prepareResponse, readJson } from "./httpSafety.ts";
+import { getKnowledgeContext, redactChat } from "./retrieval.ts";
+import { handleConsultation } from "./consultations.ts";
 
 import { createClient } from "@supabase/supabase-js";
 
 const PORT = Number(process.env.PORT || 3001);
 
-const supabaseAdmin = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SECRET_KEY!,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  },
-);
+const dbUrl = process.env.SUPABASE_URL;
+const dbKey = process.env.SUPABASE_SECRET_KEY;
+const supabaseAdmin = dbUrl && dbKey ? createClient(dbUrl, dbKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+  global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(8000) }) },
+}) : null;
 
-const client = new OpenAI({
+const client = process.env.OPENAI_API_KEY ? new OpenAI({
   baseURL: "https://openrouter.ai/api/v1",
   apiKey: process.env.OPENAI_API_KEY,
+  timeout: 18000,
+  maxRetries: 0,
   defaultHeaders: {
-    "HTTP-Referer": "http://localhost:5173",
+    "HTTP-Referer": "https://desun-solar-power.vercel.app",
     "X-OpenRouter-Title": "DESUN AI",
   },
-});
+}) : null;
 
 const MODEL = process.env.OPENAI_MODEL || "openrouter/free";
 
@@ -52,7 +53,7 @@ You are a natural conversational solar-energy assistant.
 
 CORE BEHAVIOR:
 
-- Understand Egyptian Arabic, Modern Arabic, English, mixed Arabic-English,
+- Understand Egyptian Arabic, Modern Arabic, English, Simplified Chinese, mixed Arabic-English,
   colloquial language, spelling mistakes, abbreviations, and paraphrasing.
 - Never require the customer to use predefined phrases.
 - Understand the customer's complete intent and multiple goals.
@@ -64,6 +65,7 @@ DESUN BUSINESS RULES:
 
 - DESUN works with SHINEGIANT, HOPEWIND, and GROWATT products available
   in the internal catalog.
+- You have no access to private customer telemetry or account information.
 - Do not invent products, prices, warranties, availability, specifications,
   or company claims.
 - If a requested fact is not available in the provided DESUN knowledge,
@@ -197,67 +199,6 @@ When information is missing, ask for the most useful next piece of data.
 // DESUN KNOWLEDGE RETRIEVAL
 // ---------------------------------------------------------
 
-async function getKnowledgeContext(query: string): Promise<string> {
-  try {
-    const module = await import("../src/aiKnowledge.ts") as any;
-    const knowledge =
-      (Array.isArray(module.KNOWLEDGE) && module.KNOWLEDGE) ||
-      (Array.isArray(module.knowledge) && module.knowledge) ||
-      (Array.isArray(module.default) && module.default) ||
-      Object.values(module).find((value) => Array.isArray(value)) ||
-      [];
-
-    if (!Array.isArray(knowledge)) {
-      return "";
-    }
-
-    const normalizedQuery = query
-      .toLowerCase()
-      .replace(/[؟?!.,،؛:]/g, " ");
-
-    const words = normalizedQuery
-      .split(/\s+/)
-      .filter((word: string) => word.length >= 2);
-
-    const scored = knowledge
-      .map((item: any) => {
-        const text = `
-          ${item.question || ""}
-          ${item.answer || ""}
-          ${item.keywords || ""}
-        `.toLowerCase();
-
-        let score = 0;
-
-        for (const word of words) {
-          if (text.includes(word)) {
-            score++;
-          }
-        }
-
-        return {
-          item,
-          score,
-        };
-      })
-      .filter((x: any) => x.score > 0)
-      .sort((a: any, b: any) => b.score - a.score)
-      .slice(0, 8);
-
-    return scored
-      .map(
-        ({ item }: any) =>
-          `Question: ${item.question || ""}\nAnswer: ${item.answer || ""}`,
-      )
-      .join("\n\n---\n\n");
-  } catch (error) {
-    console.error("Knowledge retrieval error:", error);
-    return "";
-  }
-}
-
-
-// ---------------------------------------------------------
 // TOOL DEFINITIONS
 // ---------------------------------------------------------
 
@@ -443,7 +384,7 @@ async function executeTool(
         return `Unknown tool: ${name}`;
     }
   } catch (error: any) {
-    console.error(`Tool error (${name}):`, error);
+    console.error("Engineering tool failed");
 
     return JSON.stringify({
       error: error?.message || "Tool execution failed.",
@@ -461,12 +402,8 @@ function sendJson(
   status: number,
   data: unknown,
 ) {
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-  });
+  if (res.destroyed || res.writableEnded) return;
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
 
   res.end(JSON.stringify(data));
 }
@@ -528,199 +465,50 @@ function runCatalogFromSizing(sizing: any) {
 // ---------------------------------------------------------
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-    });
-
-    res.end();
+  if (!prepareResponse(req, res)) {
+    req.resume();
+    sendJson(res, 403, { error: "Origin not allowed" });
     return;
   }
-console.log("Incoming request:", req.method, req.url);
-
-if (
-  req.method === "POST" &&
-  req.url === "/api/notifications/register-token"
-) {
-  try {
-    const authorization = req.headers.authorization;
-
-    if (!authorization?.startsWith("Bearer ")) {
-      sendJson(res, 401, {
-        error: "Unauthorized",
-      });
-      return;
-    }
-
-    const accessToken = authorization.slice(7);
-
-    const { data: { user }, error: authError } =
-      await supabaseAdmin.auth.getUser(accessToken);
-
-    if (authError || !user) {
-      sendJson(res, 401, {
-        error: "Invalid session",
-      });
-      return;
-    }
-
-    let body = "";
-
-    for await (const chunk of req) {
-      body += chunk.toString();
-
-      if (Buffer.byteLength(body) > 16384) {
-        sendJson(res, 413, {
-          error: "Request too large",
-        });
-        return;
-      }
-    }
-
-    let parsed;
-
-    try {
-      parsed = JSON.parse(body);
-    } catch {
-      sendJson(res, 400, {
-        error: "Invalid JSON",
-      });
-      return;
-    }
-
-    const token = parsed?.token;
-    const platform = parsed?.platform;
-
-    if (
-      typeof token !== "string" ||
-      !token.trim() ||
-      token.length > 4096 ||
-      !["android", "ios"].includes(platform)
-    ) {
-      sendJson(res, 400, {
-        error: "Invalid token or platform",
-      });
-      return;
-    }
-
-    const { error } = await supabaseAdmin
-      .from("device_tokens")
-      .upsert(
-        {
-          user_id: user.id,
-          token: token.trim(),
-          platform,
-          enabled: true,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "token",
-        },
-      );
-
-    if (error) {
-      console.error(
-        "Device registration error:",
-        error.code,
-      );
-
-      sendJson(res, 500, {
-        error: "Device registration failed",
-      });
-      return;
-    }
-
-    sendJson(res, 200, {
-      success: true,
-    });
-
-  } catch {
-    sendJson(res, 500, {
-      error: "Internal server error",
-    });
+  if (req.method === "OPTIONS") {
+    res.writeHead(204).end();
+    return;
   }
-
-  return;
-}
-if (
-  req.method === "POST" &&
-  req.url === "/api/notifications/unregister-token"
-) {
+  if (req.method === "POST" && ["/api/consultations", "/api/leads"].includes(req.url ?? "")) {
+    await handleConsultation(req, res, supabaseAdmin, sendJson);
+    return;
+  }
+if (req.method === "POST" && ["/api/notifications/register-token", "/api/notifications/unregister-token"].includes(req.url ?? "")) {
   try {
-    const authorization = req.headers.authorization;
-
-    if (!authorization?.startsWith("Bearer ")) {
-      sendJson(res, 401, { error: "Unauthorized" });
-      return;
+    const retry = consumeQuota([["push:ip:" + clientIp(req), 30, 60000]]);
+    if (retry) {
+      res.setHeader("Retry-After", retry);
+      throw new RequestError(429, "Too many requests");
     }
-
-    const accessToken = authorization.slice(7);
-
-    const { data: { user }, error: authError } =
-      await supabaseAdmin.auth.getUser(accessToken);
-
-    if (authError || !user) {
-      sendJson(res, 401, { error: "Invalid session" });
-      return;
+    const bearer = /^Bearer ([\w.-]+)$/.exec(req.headers.authorization ?? "");
+    if (!bearer || bearer[1].length > 8192) throw new RequestError(401, "Invalid session");
+    const { token, platform } = await readJson(req, 8192);
+    if (typeof token !== "string" || !token.trim() || token.length > 4096) throw new RequestError(400, "Invalid token");
+    if (!supabaseAdmin) throw new RequestError(503, "Service unavailable");
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(bearer[1]);
+    if (authError || !user) throw new RequestError(401, "Invalid session");
+    const updated_at = new Date().toISOString();
+    const table = supabaseAdmin.from("device_tokens");
+    if (req.url === "/api/notifications/register-token") {
+      if (platform !== "android" && platform !== "ios") throw new RequestError(400, "Invalid platform");
+      const result = await table.upsert({ user_id: user.id, token: token.trim(), platform, enabled: true, updated_at }, { onConflict: "token" });
+      if (result.error) throw new RequestError(503, "Device registration failed");
+    } else {
+      const result = await table.update({ enabled: false, updated_at }).eq("user_id", user.id).eq("token", token.trim());
+      if (result.error) throw new RequestError(503, "Device removal failed");
     }
-
-    let body = "";
-
-    for await (const chunk of req) {
-      body += chunk.toString();
-
-      if (Buffer.byteLength(body) > 16384) {
-        sendJson(res, 413, { error: "Request too large" });
-        return;
-      }
-    }
-
-    let parsed;
-
-    try {
-      parsed = JSON.parse(body);
-    } catch {
-      sendJson(res, 400, { error: "Invalid JSON" });
-      return;
-    }
-
-    const token = parsed?.token;
-
-    if (
-      typeof token !== "string" ||
-      !token.trim() ||
-      token.length > 4096
-    ) {
-      sendJson(res, 400, { error: "Invalid token" });
-      return;
-    }
-
-    const { error } = await supabaseAdmin
-      .from("device_tokens")
-      .update({
-        enabled: false,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("user_id", user.id)
-      .eq("token", token.trim());
-
-    if (error) {
-      sendJson(res, 500, {
-        error: "Device removal failed",
-      });
-      return;
-    }
-
     sendJson(res, 200, { success: true });
-
-  } catch {
-    sendJson(res, 500, {
-      error: "Internal server error",
+  } catch (error) {
+    req.resume();
+    sendJson(res, error instanceof RequestError ? error.status : 503, {
+      error: error instanceof RequestError ? error.message : "Notification service unavailable",
     });
   }
-
   return;
 }
 if (req.method === "GET" && req.url === "/api/monitor") {
@@ -739,10 +527,8 @@ if (
   new URL(req.url ?? "/", "http://localhost").pathname ===
     "/api/monitor/history"
 ) {
-  const remote = req.socket.remoteAddress ?? "";
-
-  if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(remote)) {
-    sendJson(res, 403, { error: "Local demo only" });
+  if ((process.env.MONITOR_MODE || "offline").toLowerCase() !== "demo") {
+    sendJson(res, 403, { error: "Public demo is disabled. Use account monitoring." });
     return;
   }
 
@@ -758,8 +544,8 @@ if (
   try {
     const history = await getDemoHistory(range);
     sendJson(res, 200, history);
-  } catch (error) {
-    console.error("Demo history error:", error);
+  } catch {
+    console.error("Demo history query failed");
     sendJson(res, 503, {
       error: "Demo history unavailable",
     });
@@ -776,42 +562,83 @@ if (
     return;
   }
 
-  let body = "";
-
-  req.on("data", (chunk) => {
-    body += chunk.toString();
-  });
-
-  req.on("end", async () => {
-    try {
-      const parsed = JSON.parse(body || "{}");
-
-      const message =
-        typeof parsed.message === "string"
-          ? parsed.message.trim()
-          : "";
-
-      const history = Array.isArray(parsed.history)
-        ? parsed.history.slice(-12)
-        : [];
-
-      if (!message) {
-        sendJson(res, 400, {
-          error: "Message is required.",
-        });
-
-        return;
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  res.once("close", stop);
+  const timeout = setTimeout(stop, 45000);
+  try {
+      const retryIp = consumeQuota([["ai:pre:" + clientIp(req), 30, 60000]]);
+      if (retryIp) {
+        req.resume();
+        res.setHeader("Retry-After", retryIp);
+        return sendJson(res, 429, { error: "Too many requests" });
       }
-
-      if (!process.env.OPENAI_API_KEY) {
-        sendJson(res, 500, {
-          error: "OPENROUTER API key is not configured.",
-        });
-
-        return;
+      const parsed = await readJson(req);
+      const rawMessage = typeof parsed.message === "string" ? parsed.message.trim() : "";
+      if (!rawMessage || rawMessage.length > 2000) throw new RequestError(400, "Message must contain 1–2000 characters");
+      if (parsed.history !== undefined && (!Array.isArray(parsed.history) || parsed.history.length > 12)) {
+        throw new RequestError(400, "Invalid conversation history");
       }
-
-      const knowledgeContext = await getKnowledgeContext(message);
+      const history = (parsed.history as unknown[] | undefined ?? []).map(item => {
+        if (!item || typeof item !== "object" || !("role" in item) || !("content" in item)
+          || (item.role !== "user" && item.role !== "assistant")
+          || typeof item.content !== "string" || item.content.length > 3000) {
+          throw new RequestError(400, "Invalid conversation turn");
+        }
+        return { role: item.role as "user" | "assistant", content: redactChat(item.content) };
+      });
+      const authorization = req.headers.authorization;
+      let userId: string | undefined;
+      if (authorization) {
+        const bearer = /^Bearer ([\w.-]+)$/.exec(authorization);
+        if (!bearer || bearer[1].length > 8192) throw new RequestError(401, "Invalid session");
+        if (!supabaseAdmin) throw new RequestError(503, "Authentication unavailable");
+        const { data, error } = await supabaseAdmin.auth.getUser(bearer[1]);
+        if (error || !data.user) throw new RequestError(401, "Invalid session");
+        userId = data.user.id;
+      } else if (process.env.AI_ALLOW_GUESTS !== "true") {
+        throw new RequestError(401, "Sign in to use DESUN AI");
+      }
+      if (!client) throw new RequestError(503, "DESUN AI is unavailable");
+      const retry = consumeQuota([
+        ["ai:global:day", 300, 86400000],
+        ["ai:global:minute", 20, 60000],
+        ["ai:ip:" + clientIp(req), userId ? 12 : 3, 60000],
+        ...(userId ? [["ai:user:" + userId, 6, 60000] as const] : [["ai:guests:day", 75, 86400000] as const]),
+      ]);
+      if (retry) {
+        res.setHeader("Retry-After", retry);
+        return sendJson(res, 429, { error: "Too many requests" });
+      }
+      // Reserve the deployment-wide budget before the first upstream call.
+      if (process.env.NODE_ENV === "production") {
+        if (!supabaseAdmin) throw new RequestError(503, "DESUN AI usage service unavailable");
+        const budget = await supabaseAdmin.rpc("reserve_desun_ai_request", { is_guest: !userId })
+          .abortSignal(AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]));
+        if (budget.error) throw new RequestError(503, "DESUN AI usage service unavailable");
+        if (budget.data !== true) {
+          res.setHeader("Retry-After", Math.max(1, Math.ceil((86400000 - Date.now() % 86400000) / 1000)));
+          throw new RequestError(429, "Daily request limit reached");
+        }
+      }
+      const message = redactChat(rawMessage);
+      const knowledgeContext = getKnowledgeContext(message);
+      const streaming = (req.headers.accept ?? "").includes("text/event-stream");
+      const finishAnswer = async (messages: OpenAI.ChatCompletionMessageParam[]) => {
+        const params = { model: MODEL, messages, max_tokens: 700 };
+        if (!streaming) {
+          const result = await client.chat.completions.create(params, { signal: controller.signal });
+          sendJson(res, 200, { answer: result.choices[0]?.message.content ?? "" });
+          return;
+        }
+        const stream = await client.chat.completions.create({ ...params, stream: true }, { signal: controller.signal });
+        res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "X-Accel-Buffering": "no" });
+        for await (const part of stream) {
+          const delta = part.choices[0]?.delta.content;
+          if (delta) res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+        }
+        res.end('data: {"done":true}\n\n');
+      };
 
       // ---------------------------------------------------
       // BACKUP SYSTEM-TYPE DETECTION
@@ -841,7 +668,7 @@ if (
       const forcedBackupSystemType =
         outageBackupRequest && !explicitOffGrid ? "hybrid" : null;
 
-      const conversationMessages: any[] = [
+      const conversationMessages: OpenAI.ChatCompletionMessageParam[] = [
         {
           role: "system",
           content:
@@ -855,16 +682,7 @@ ${knowledgeContext}`
               : ""),
         },
 
-        ...history
-          .filter(
-            (item: any) =>
-              (item.role === "user" || item.role === "assistant") &&
-              typeof item.content === "string",
-          )
-          .map((item: any) => ({
-            role: item.role,
-            content: item.content,
-          })),
+        ...history,
 
         {
           role: "user",
@@ -877,7 +695,7 @@ ${knowledgeContext}`
       // TOOL-CALLING LOOP
       // ---------------------------------------------------
 
-      const MAX_TOOL_ROUNDS = 5;
+      const MAX_TOOL_ROUNDS = 3;
       let completedSizingChain = false;
       let latestLoadEstimate: any = null;
       let latestSizing: any = null;
@@ -887,9 +705,11 @@ ${knowledgeContext}`
         const response = await client.chat.completions.create({
           model: MODEL,
           messages: conversationMessages,
-          tools: tools as any,
+          tools: tools as OpenAI.ChatCompletionTool[],
           tool_choice: "auto",
-        });
+          max_tokens: 500,
+          parallel_tool_calls: false,
+        }, { signal: controller.signal });
 
         const assistantMessage = response.choices?.[0]?.message;
 
@@ -920,30 +740,22 @@ AUTHORITATIVE RESULTS:
 ${JSON.stringify(authoritativeFacts, null, 2)}`,
             });
 
-            const finalResponse = await client.chat.completions.create({
-              model: MODEL,
-              messages: conversationMessages,
-              tool_choice: "none",
-            });
-
-            const finalAnswer =
-              finalResponse.choices?.[0]?.message?.content ||
-              "معلش، مقدرتش أطلع إجابة دلوقتي.";
-
-            sendJson(res, 200, { answer: finalAnswer });
+            await finishAnswer(conversationMessages);
             return;
           }
 
-          sendJson(res, 200, {
-            answer:
-              assistantMessage.content ||
-              "معلش، مقدرتش أطلع إجابة دلوقتي.",
-          });
+          if (streaming) {
+            conversationMessages.pop();
+            await finishAnswer(conversationMessages);
+          } else {
+            sendJson(res, 200, { answer: assistantMessage.content ?? "" });
+          }
 
           return;
         }
 
         // Execute every requested tool
+        if (toolCalls.length > 3) throw new Error("Tool call limit");
         for (const toolCall of toolCalls) {
           if (toolCall.type !== "function") {
             continue;
@@ -991,17 +803,12 @@ ${JSON.stringify(authoritativeFacts, null, 2)}`,
             }
           }
 
-          console.log(
-            `DESUN AI tool call: ${toolName}`,
-            args,
-          );
 
           const toolResult = await executeTool(
             toolName,
             args,
           );
 
-          console.log(`DESUN AI tool result: ${toolName}`, toolResult);
 
           try {
             const parsedToolResult = JSON.parse(toolResult);
@@ -1041,18 +848,6 @@ ${JSON.stringify(authoritativeFacts, null, 2)}`,
             if (autoCatalog) {
               latestInverterOptions = autoCatalog;
 
-              console.log(
-                "DESUN AI auto tool call: find_desun_inverter_options",
-                {
-                  requiredKW: autoCatalog.requiredKW,
-                  systemType: autoCatalog.systemType,
-                },
-              );
-
-              console.log(
-                "DESUN AI auto tool result: find_desun_inverter_options",
-                JSON.stringify(autoCatalog),
-              );
 
               completedSizingChain = true;
 
@@ -1088,23 +883,7 @@ ${JSON.stringify(authoritativeFacts, null, 2)}`,
               "Clearly label engineering values as preliminary where appropriate.",
           });
 
-          const finalResponse = await client.chat.completions.create({
-            model: MODEL,
-            messages: conversationMessages,
-            tool_choice: "none",
-          });
-
-          const finalMessage = finalResponse.choices?.[0]?.message;
-
-          if (!finalMessage) {
-            throw new Error("No final response message returned.");
-          }
-
-          sendJson(res, 200, {
-            answer:
-              finalMessage.content ||
-              "معلش، مقدرتش أطلع إجابة دلوقتي.",
-          });
+          await finishAnswer(conversationMessages);
 
           return;
         }
@@ -1113,19 +892,26 @@ ${JSON.stringify(authoritativeFacts, null, 2)}`,
       throw new Error(
         "DESUN AI reached the maximum number of tool calls.",
       );
-    } catch (error: any) {
-      console.error("AI request error:", error);
-
-      sendJson(res, 500, {
-        error:
-          error?.message ||
-          "An unexpected error occurred while processing the AI request.",
-      });
+  } catch (error) {
+    if (res.destroyed) return;
+    if (res.headersSent) {
+      res.end('data: {"error":"Response interrupted"}\n\n');
+    } else if (error instanceof RequestError) {
+      sendJson(res, error.status, { error: error.message });
+    } else {
+      console.error("AI request failed", { timeout: controller.signal.aborted });
+      sendJson(res, controller.signal.aborted ? 504 : 502, { error: "DESUN AI could not answer" });
     }
-  });
+  } finally {
+    clearTimeout(timeout);
+    res.off("close", stop);
+  }
 });
 
-server.listen(PORT, "0.0.0.0", () => {
+server.requestTimeout = 20000;
+server.headersTimeout = 12000;
+
+server.listen(PORT, process.env.HOST || "0.0.0.0", () => {
   console.log(
     `DESUN AI server running on http://localhost:${PORT}`,
   );
@@ -1136,4 +922,5 @@ server.listen(PORT, "0.0.0.0", () => {
     "Tools: knowledge + load estimator + solar sizing + inverter catalog",
   );
   startDemoRecording();
+  startInverterRecording(supabaseAdmin);
 });

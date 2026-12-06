@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 const url = String(import.meta.env.VITE_SUPABASE_URL ?? "").trim();
 const key = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "").trim();
@@ -20,14 +20,15 @@ function isProjectUrl(value: string) {
     return u.protocol === "https:" && u.pathname === "/" && !u.search && !u.hash && !u.username && !u.password;
   } catch { return false; }
 }
-console.table({
-  URL_Found: Boolean(url),
-  URL_Valid: isProjectUrl(url),
-  Key_Found: Boolean(key),
-  Key_Valid: isPublicKey(key),
-});
-export const supabase = isProjectUrl(url) && isPublicKey(key)
-  ? createClient(url, key, {
+export const supabaseConfigured = isProjectUrl(url) && isPublicKey(key);
+let clientPromise: Promise<SupabaseClient> | undefined;
+
+export function loadSupabase() {
+  if (!supabaseConfigured) return null;
+  if (!clientPromise) {
+    clientPromise = import("@supabase/supabase-js").then(({ createClient }) => createClient(url, key, {
       auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-    })
-  : null;
+    }));
+  }
+  return clientPromise;
+}

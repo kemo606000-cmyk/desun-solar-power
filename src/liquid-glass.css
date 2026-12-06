@@ -1,0 +1,591 @@
+/* Shared glass palette for the app and dialogs displayed in the top layer. */
+:root {
+  --bg: #ebf4f8;
+  --surface: #f1f8fb;
+  --surface-2: #dfedf4;
+  --surface-3: #d0e3ee;
+  --ink: #102b3b;
+  --ink-2: #39576b;
+  --ink-3: #466273;
+  --ink-4: #506d7c;
+  --accent: #0c6299;
+  --accent-deep: #084b79;
+  --brand: #146b9d;
+  --accent-tint: #d5eaf6;
+  --line: #a9c8d757;
+  --line-2: #8db1c880;
+  --glass: #edf7fcdb;
+  --glass-edge: #81aab961;
+  --rim: #ffffffeb;
+  --glass-shadow: 0 7px 22px #102d4014;
+  --glass-fill: #e8f4fa62;
+  --glass-optic: #ecf8ff30;
+  --glass-highlight: #fff8;
+  --glass-lip: #fafcffbc;
+  --glass-reflect: #fff4;
+  --glass-rim-gradient: linear-gradient(179deg, #fff9, #fff1 36.8352%, #fff1 57.4372%, #fff6);
+  --glass-disc: #e5f4fbad;
+  --glass-selected: #176e9f;
+  --glass-selected-text: white;
+  --atmosphere: radial-gradient(ellipse at 48% 24%, #c5e1ed 0%, #e2eff5 49%, #f1f7fa 88%);
+  --grid-line: #73a0b819;
+}
+html[data-theme="dark"] {
+  --bg: #0b1c27;
+  --surface: #122a38;
+  --surface-2: #163344;
+  --surface-3: #214353;
+  --ink: #f0f7fb;
+  --ink-2: #c5d9e5;
+  --ink-3: #aec4d1;
+  --ink-4: #91aebf;
+  --accent: #79caff;
+  --accent-deep: #579acb;
+  --brand: #166d9d;
+  --accent-tint: #1c4a66;
+  --line: #b9dcf029;
+  --line-2: #b9dcf059;
+  --glass: #102633ef;
+  --glass-edge: #b4dbf040;
+  --rim: #e8f7ff42;
+  --glass-shadow: 0 8px 23px #00101b43;
+  --glass-fill: #10253250;
+  --glass-optic: #1a3b5033;
+  --glass-highlight: #e4f8ff67;
+  --glass-lip: #e0f8ff4e;
+  --glass-reflect: #d0f4ff20;
+  --glass-rim-gradient: linear-gradient(179deg, #fff6, #fff0 36.8352%, #fff0 57.4372%, #fff2);
+  --glass-disc: #142e3e9c;
+  --glass-selected: #a9e4ff;
+  --glass-selected-text: #102f42;
+  --atmosphere: radial-gradient(ellipse at 48% 24%, #23495c 0%, #102d3d 48%, #091923 90%);
+  --grid-line: #89b8d214;
+}
+html body {
+  background: var(--atmosphere);
+  background-attachment: fixed;
+}
+.desun-redesign {
+  --desun-glass-fill: var(--glass-fill);
+  --desun-glass-rim: var(--rim);
+  max-width: 1180px;
+  color: var(--ink);
+}
+.desun-redesign::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(30deg, transparent 0 43px, var(--grid-line) 43px 44px),
+    repeating-linear-gradient(-30deg, transparent 0 43px, var(--grid-line) 43px 44px);
+  mask-image: linear-gradient(transparent 13%, #000 41% 62%, transparent 95%);
+}
+.app.desun-redesign {
+  isolation: isolate;
+}
+.app.desun-redesign.has-dock { --nav-offset: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.app.desun-redesign { --nav-offset: 0px; }
+.app.desun-redesign > #app-content { padding-bottom: max(calc(var(--nav-offset) + 28px), calc(72px + env(safe-area-inset-bottom, 0px))); }
+.glass-mast {
+  position: relative;
+  z-index: 51;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2vw, 28px);
+  padding: calc(12px + env(safe-area-inset-top, 0px)) clamp(18px, 4vw, 34px) 12px;
+}
+.glass-wordmark {
+  grid-column: 1;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.glass-mast .glass-wordmark .desun-logo {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+[data-theme="dark"] .glass-wordmark .desun-logo { filter: brightness(0) invert(1); }
+.glass-mast-actions { grid-column: 3; display: flex; gap: 8px; }
+.glass-circle, .glass-link-strip button, .home-explore, .home-monitor,
+.home-monitor button, .home-quick-links button, .more-directory .row-item {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-fill);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--rim), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(6px) saturate(118%);
+  backdrop-filter: blur(6px) saturate(118%);
+}
+.glass-circle {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+}
+.glass-unread {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.app.desun-redesign .glass-desktop-nav { display: none; }
+.glass-dock {
+  position: fixed;
+  box-sizing: border-box;
+  z-index: 62;
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: min(calc(100% - 12px), 460px);
+  height: var(--nav-offset);
+  margin: 0 auto;
+  padding: 4px 7.5% env(safe-area-inset-bottom, 0px);
+  padding-inline: min(7.5vw, 35px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  isolation: isolate;
+  pointer-events: none;
+}
+.glass-dock::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  inset: 0 0 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  border: 1px solid var(--glass-edge);
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--surface) 32%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-lip), inset 0 2px 6px var(--glass-reflect);
+  -webkit-backdrop-filter: blur(7px) saturate(118%);
+  backdrop-filter: blur(7px) saturate(118%);
+}
+.glass-dock-tab {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: clamp(10px, 2.8vw, 12px);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.glass-dock-tab:nth-child(1), .glass-dock-tab:nth-child(5) { margin-top: 38px; }
+.glass-dock-tab:nth-child(2), .glass-dock-tab:nth-child(4) { margin-top: 17px; }
+/* The common disc stays transparent while the shared orb moves beneath it. */
+.glass-dock-tab {
+  z-index: 1;
+  min-height: 44px;
+  transition: color 180ms ease;
+}
+.glass-dock-tab .glass-circle {
+  width: 46px;
+  height: 46px;
+  background: var(--glass-optic);
+  border-color: color-mix(in srgb, var(--glass-edge) 68%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-lip);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: transform 240ms cubic-bezier(.22,.72,.32,1), color 200ms ease, background-color 200ms ease;
+}
+.glass-dock-tab[aria-current] { color: var(--accent); font-weight: 680; }
+.glass-dock-tab[aria-current] .glass-circle {
+  color: var(--glass-selected-text);
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+.glass-dock-tab[aria-current] .glass-circle::after { content: none; }
+.glass-dock-tab[aria-current] svg { transform: translateY(-1px) scale(1.10); }
+.glass-dock-tab svg { transition: transform 250ms cubic-bezier(.22,.72,.32,1); }
+.glass-dock-tab:active .glass-circle { transform: scale(.94); }
+.glass-orbit {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto auto 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 38% 12%, var(--glass-reflect), transparent 54%), var(--glass-selected);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -2px 6px var(--glass-reflect), 0 0 20px #50c8ff45;
+  pointer-events: none;
+}
+.glass-orbit[hidden] { display: none; }
+.app.desun-redesign .desun-ai-fab {
+  inset-inline-end: max(12px, calc((100% - 1180px) / 2 + 18px));
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+  padding: 0;
+  gap: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  border: 1px solid #57d2f7;
+  color: #f3fbff;
+  background: radial-gradient(ellipse at 22% 14%, #7ad9ff55, transparent 40%),
+    radial-gradient(ellipse at 50% 90%, #137cae63, transparent 56%), #062538c7;
+  -webkit-backdrop-filter: blur(6px) saturate(125%);
+  backdrop-filter: blur(6px) saturate(125%);
+  box-shadow: inset 0 0 12px #32c6ff55, inset 0 1px 0 #dcf9ff8c, 0 0 15px #15b6ff38;
+  bottom: calc(max(var(--nav-offset), env(safe-area-inset-bottom, 0px)) + 12px);
+}
+/* Only the launcher changes: the assistant panel keeps its existing identity. */
+.app.desun-redesign .desun-ai-fab .ai-spark {
+  width: 31px; height: 30px; background: none; border: 0; box-shadow: none;
+  color: #56d2ff;
+}
+.app.desun-redesign .desun-ai-fab .ai-spark svg {
+  width: 30px; height: 30px; filter: drop-shadow(0 0 4px #4dcaff55);
+}
+.app.desun-redesign .desun-ai-fab .ai-spark::after { content: none; }
+.app.desun-redesign .desun-ai-fab .ai-long-label { display: none; }
+.app.desun-redesign .desun-ai-fab .ai-short-label {
+  display: block; font-size: 11px; font-weight: 550; line-height: 1.15; letter-spacing: .015em;
+}
+.app.desun-redesign .desun-ai-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (hover: hover) {
+  .app.desun-redesign .desun-ai-fab:hover { box-shadow: inset 0 0 15px #32c6ff88, inset 0 1px 0 #dcf9ffb0, 0 0 21px #15b6ff55; }
+}
+.app.desun-redesign .appbar {
+  position: relative;
+  top: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-block: 12px 17px;
+}
+.desun-redesign .appbar-title {
+  font-size: clamp(22px, 5vw, 31px);
+  font-weight: 540;
+  letter-spacing: -.025em;
+}
+.desun-redesign :is(.card, .da-panel, .da-plant, .ds-form-panel, .pf-sol-card, .pf-project-card, .more-legal-section) {
+  border-color: var(--glass-edge);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+.desun-redesign :is(.ds-form-primary, .btn-primary, .pf-primary, .da-primary) {
+  background: var(--brand);
+  color: #fff;
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+.desun-redesign :is(.ds-form-input, .ds-form-field textarea, .field input, .field select, .field textarea) {
+  background: var(--glass-fill);
+  border-color: var(--glass-edge);
+  border-radius: 15px;
+  box-shadow: inset 0 1px 0 var(--rim);
+}
+.desun-redesign :is(.glass-sheet, .desun-ai-window) { border-radius: 24px; }
+.desun-redesign .prefs-choices { background: var(--glass-fill); }
+.desun-redesign .prefs-choice input:checked + span { background: var(--accent-tint); }
+
+.desun-redesign[data-route="home"] .glass-mast { margin-bottom: -69px; }
+.desun-redesign[data-route="home"] .glass-wordmark .desun-logo { filter: brightness(0) invert(1); }
+.desun-redesign[data-route="home"] .glass-mast-actions .glass-circle { background: #142b45b3; color: #fff; border-color: #e5f4ff5c; }
+.desun-redesign .pf-home-hero {
+  height: clamp(430px, 56vw, 570px);
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  isolation: isolate;
+  margin: 0 calc(-1 * var(--pf-gutter));
+  padding: 0;
+  color: #fff;
+  background: #163957;
+}
+.desun-redesign .pf-home-hero .pf-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 59%;
+}
+.desun-redesign .pf-home-hero::before { content: none; }
+.desun-redesign .pf-home-hero::after {
+  position: absolute;
+  z-index: 0;
+  content: "";
+  inset: 0;
+  background: linear-gradient(180deg, #092541d9, #09254173 31%, transparent 65%, #05182948);
+}
+.desun-redesign[data-route="home"] .pf-home-hero h1 {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: clamp(22px, 5vw, 54px);
+  inset-block-start: calc(106px + env(safe-area-inset-top, 0px));
+  max-width: min(85%, 14ch);
+  margin: 0;
+  font-size: clamp(38px, 6vw, 68px);
+  font-weight: 530;
+  line-height: 1.06;
+  letter-spacing: -.042em;
+  color: #fff;
+}
+.home-explore {
+  position: absolute;
+  z-index: 1;
+  inset: auto 16px 10px;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 16px;
+  color: #fff;
+  background: #172a3d99;
+  border-color: #edf5ff60;
+  border-radius: 17px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.home-explore-arrow { transform: rotate(-42deg); }
+.home-destinations { margin: 15px 2px 30px; display: grid; gap: 9px; }
+.home-monitor {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 9px 9px 13px;
+  border-radius: 22px;
+}
+.home-monitor h2 { margin: 3px 0 4px; font-size: clamp(23px, 5.7vw, 33px); font-weight: 530; letter-spacing: -.04em; }
+.home-monitor p { margin: 0; color: var(--ink-3); }
+.glass-kicker, .home-monitor .glass-kicker { color: var(--accent); letter-spacing: .1em; text-transform: uppercase; font-size: 10px; font-weight: 650; }
+.home-monitor button {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 67px;
+  height: 62px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.home-quick-links { display: grid; gap: 7px; }
+.home-quick-links button {
+  min-height: 60px;
+  border-radius: 16px;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  text-align: start;
+  cursor: pointer;
+}
+.home-quick-links strong, .home-quick-links small { display: block; }
+.home-quick-links strong { font-size: 17px; font-weight: 510; }
+.home-quick-links small { color: var(--ink-3); font-size: 13px; }
+.home-destinations .pf-link { justify-self: start; min-height: 42px; }
+:lang(ar) .home-quick-links svg, :lang(ar) .more-directory .chev { transform: scaleX(-1); }
+.desun-redesign .more-screen { max-width: 780px; margin-inline: auto; }
+.desun-redesign .more-header { padding-block-start: 7px; }
+.glass-link-strip { display: flex; gap: 7px; margin: 0 0 8px; }
+.glass-link-strip button { flex: 1; min-height: 42px; border-radius: 99px; color: var(--accent); cursor: pointer; }
+.more-directory { display: grid; gap: 7px; }
+.more-directory .row-item {
+  min-height: 61px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  padding: 9px 13px;
+}
+.more-directory .row-title { font-size: 17px; font-weight: 530; }
+.desun-redesign .more-service-grid { gap: 8px; }
+.desun-redesign .more-service { min-height: 63px; color: var(--ink); }
+.desun-redesign .ds-form-panel[data-consultation-step] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.desun-redesign .ds-form-heading h1 {
+  font-size: clamp(29px, 6vw, 42px);
+  font-weight: 530;
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+.desun-redesign [data-consultation-step="5"] .ds-form-field {
+  position: relative;
+  gap: 0;
+}
+.desun-redesign [data-consultation-step="5"] .ds-form-field label {
+  position: absolute;
+  color: var(--ink-3);
+  inset: 8px 15px auto;
+  font-size: 12px;
+  cursor: text;
+}
+.desun-redesign [data-consultation-step="5"] .ds-form-input input {
+  min-height: 64px;
+  padding-block: 20px 5px;
+}
+.desun-redesign .ds-form-panel[data-consultation-step="5"] .ds-form-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+.desun-redesign .ds-form-panel[data-consultation-step="5"] .ds-form-actions button { flex: auto; }
+.desun-redesign .ds-form-panel[data-consultation-step="5"] .ds-form-secondary { align-self: start; padding-inline: 0; background: transparent; border: 0; color: var(--accent); }
+.desun-redesign .ds-calculator-hero { border-radius: 22px; }
+
+@media (max-width: 799px) {
+  .desun-redesign[data-route="home"] .glass-mast { position: absolute; inset: 0 0 auto; margin: 0; }
+  .desun-redesign .more-header h1 { font-size: 32px; font-weight: 530; }
+}
+@media (min-width: 800px) {
+  .app.desun-redesign.has-dock { --nav-offset: 0px; }
+  .glass-dock { display: none; }
+  .glass-mast { border-bottom: 1px solid var(--line); }
+  .app.desun-redesign nav.tabbar.glass-desktop-nav {
+    display: flex;
+    position: static;
+    transform: none;
+    margin-inline: auto;
+    inset: auto;
+    width: max-content;
+    max-width: 100%;
+    padding: 5px 10px;
+    gap: clamp(3px, 1.4vw, 17px);
+    height: 52px;
+    border-radius: 30px;
+  }
+  .app.desun-redesign .glass-desktop-nav .tab {
+    position: relative;
+    display: block;
+    border: 0;
+    border-radius: 24px;
+    background: none;
+    box-shadow: none;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+  .app.desun-redesign .glass-desktop-nav .tab.active { color: var(--accent); }
+  .glass-desktop-nav .tab.active::after {
+    content: "";
+    position: absolute;
+    inset: auto 24% 3px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 9px;
+  }
+  .desun-redesign[data-route="home"] .glass-mast { margin-bottom: 0; }
+  .desun-redesign[data-route="home"] .glass-wordmark .desun-logo { filter: none; }
+  [data-theme="dark"] .desun-redesign[data-route="home"] .glass-wordmark .desun-logo { filter: brightness(0) invert(1); }
+  .desun-redesign[data-route="home"] .glass-mast-actions .glass-circle { color: var(--ink); background: var(--glass-fill); border-color: var(--glass-edge); }
+  .desun-redesign .pf-home-hero { border-radius: 0 0 25px 25px; margin-inline: 0; }
+  .home-destinations { grid-template-columns: 1fr 1fr; align-items: start; }
+  .home-monitor { min-height: 126px; }
+  .home-explore { inset-inline: clamp(22px, 5vw, 54px) auto; min-width: 260px; bottom: 30px; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .desun-redesign :is(.glass-circle, .home-monitor, .home-quick-links button, .glass-link-strip button, .more-directory .row-item),
+  .desun-redesign .glass-dock::before {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 799px) {
+  .desun-redesign[data-route="home"] .pf-home-hero {
+    width: calc(100% + 2 * var(--pf-gutter));
+    height: auto;
+    min-height: 0;
+    max-height: 560px;
+    aspect-ratio: 804 / 924;
+  }
+  .desun-redesign[data-route="home"] .pf-home-hero .pf-hero-photo { object-position: center; }
+  .desun-redesign[data-route="home"] .pf-home-hero::after {
+    background: linear-gradient(180deg, #081d3952 0%, transparent 50%);
+  }
+}
+
+
+/* The stroke samples only a narrow edge, leaving icons and text sharp. */
+.desun-redesign :is(.glass-circle, .home-explore, .desun-ai-fab, .ds-form-primary, .btn-primary, .da-primary, .dm .primary)::after,
+.desun-redesign .glass-orbit::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  padding: 1.4px;
+  border-radius: inherit;
+  background: var(--glass-rim-gradient);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.desun-redesign :is(.ds-form-primary, .btn-primary, .da-primary, .dm .primary) {
+  position: relative;
+  background-image: linear-gradient(160deg, var(--glass-reflect), transparent 65%);
+}
+.desun-redesign .home-explore {
+  background: linear-gradient(170deg, #ffffff1a, transparent 54%), #112639b3;
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+}
+html[data-theme="dark"] .desun-logo {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  filter: brightness(0) invert(1);
+}
+@media (max-width: 799px) {
+  .app.desun-redesign.has-dock { --nav-offset: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  /* Symmetric dock: the independent assistant no longer steals one side. */
+  .glass-dock {
+    inset-inline: 0;
+    width: min(calc(100% - 12px), 460px);
+    margin-inline: auto;
+    padding-inline: min(7.5vw, 35px);
+  }
+  .app.desun-redesign.has-dock .desun-ai-fab {
+    inset-inline-end: max(14px, calc((100% - 460px) / 2), env(safe-area-inset-right, 0px));
+    bottom: calc(var(--nav-offset) + 12px);
+  }
+  [dir="rtl"] .app.desun-redesign.has-dock .desun-ai-fab {
+    inset-inline-end: max(14px, calc((100% - 460px) / 2), env(safe-area-inset-left, 0px));
+  }
+  /* The final content row can scroll completely above both fixed controls. */
+  .app.desun-redesign.has-dock > #app-content { padding-bottom: calc(var(--nav-offset) + 86px); }
+  .desun-redesign[data-route="home"] .pf-home-hero::after {
+    background: linear-gradient(180deg, #081d39bb 0%, #081d3970 39%, transparent 73%, #071b2940);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desun-redesign :is(.glass-dock-tab, .glass-dock-tab svg, .glass-dock-tab .glass-circle, .desun-ai-fab) { transition: none; }
+}
+
+/* Preserve the logo's original transparent artwork on every surface. */
+html .app .desun-logo { background: transparent; padding: 0; border: 0; box-shadow: none; }
+/* Remove all double rings on the selected orb; one highlighted disc only. */
+.desun-redesign .glass-dock-tab[aria-current] .glass-circle { border-color: transparent; background: transparent; box-shadow: none; }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .app.desun-redesign .desun-ai-fab { background: #123b50; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .desun-redesign .glass-dock::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

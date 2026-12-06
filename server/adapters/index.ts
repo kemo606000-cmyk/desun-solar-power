@@ -4,7 +4,7 @@ import { readModbusTcp } from "./modbusTcp.ts";
 import type { InverterBrand, InverterTelemetry, ModbusProfile } from "./types.ts";
 
 /** Each manufacturer can later have its own cloud or serial adapter. */
-export async function readConfiguredInverter(): Promise<InverterTelemetry> {
+export async function loadInverterProfile(): Promise<ModbusProfile> {
   const path = process.env.MODBUS_PROFILE_FILE;
   if (!path) throw new Error("MODBUS_PROFILE_FILE not configured");
   const json = await readFile(resolve(path), "utf8");
@@ -14,5 +14,9 @@ export async function readConfiguredInverter(): Promise<InverterTelemetry> {
     throw new Error("The configured brand does not match the register profile");
   }
   // A brand/model-specific, VERIFIED register map is mandatory.
-  return readModbusTcp(profile);
+  return profile;
+}
+
+export async function readConfiguredInverter(): Promise<InverterTelemetry> {
+  return readModbusTcp(await loadInverterProfile());
 }

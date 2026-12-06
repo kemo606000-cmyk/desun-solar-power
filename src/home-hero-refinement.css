@@ -1,0 +1,25 @@
+/* The approved Egypt photograph stays the same; keep copy readable over it. */
+html .app.desun-redesign[data-route="home"] .pf-home-hero h1 {
+  color: #f7fbff;
+  font-weight: 560;
+  text-shadow: 0 2px 20px rgba(7,24,42,.45);
+}
+html .app.desun-redesign[data-route="home"] .pf-home-hero h1 em {
+  color: #bde7f7;
+  font-style: normal;
+  font-weight: inherit;
+}
+html .app.desun-redesign[data-route="home"] .pf-home-hero::after {
+  background: linear-gradient(180deg, rgba(7,25,46,.87) 0%, rgba(9,34,58,.63) 31%, rgba(9,34,58,.16) 58%, transparent 72%, rgba(8,25,42,.42) 100%);
+  pointer-events: none;
+}
+html[data-theme="dark"] .app.desun-redesign[data-route="home"] .pf-home-hero::after {
+  background: linear-gradient(180deg, #091d30f5 0%, #102d48a6 32%, #15344825 62%, transparent 77%, #0b2032b8 100%);
+}
+html .app.desun-redesign[data-route="home"] .pf-home-hero .home-explore {
+  color: #fff;
+  background: linear-gradient(130deg, rgba(12,34,52,.87), rgba(22,49,67,.65));
+  border: 1px solid rgba(213,236,250,.48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}

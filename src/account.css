@@ -82,3 +82,26 @@
   .desun-account { padding: 12px; }
   .desun-account .da-links > * { flex: 1 1 100%; }
 }
+
+.desun-account .da-auth-panel {
+  padding: clamp(20px, 4vw, 35px);
+  background: var(--glass-fill);
+  backdrop-filter: blur(17px) saturate(118%);
+}
+.desun-account .da-hero {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 12px 0 15px;
+  color: var(--ink);
+}
+.desun-account .da-hero p { color: var(--ink-2); }
+.desun-account .da-form .da-text { min-height: 44px; justify-self: start; }
+
+.desun-redesign .desun-account .da-profile {display:flex;align-items:center;padding:14px;gap:10px;border-radius:18px;flex-wrap:wrap;}
+.desun-redesign .desun-account .da-profile-avatar {display:grid;place-items:center;flex:none;width:41px;height:41px;border-radius:14px;background:var(--accent-tint);color:var(--accent);font-weight:700;}
+.desun-redesign .desun-account .da-profile-copy {flex:1;min-width:0;}
+.desun-redesign .desun-account .da-profile-copy h2 {font-size:14px;line-height:1.4;overflow-wrap:anywhere;}
+.desun-redesign .desun-account .da-profile .da-text {font-size:12px;padding:6px;min-height:44px;}
+.desun-redesign .desun-account .da-links {justify-content:center;}
+.desun-redesign .desun-account[data-auth="guest"] .da-links .da-secondary {width:100%;}

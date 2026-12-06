@@ -1,0 +1,10 @@
+.git
+.env*
+node_modules
+dist
+android
+*.tsbuildinfo
+firebase-admin.json
+firebase-service-account.json
+*.jks
+*.keystore

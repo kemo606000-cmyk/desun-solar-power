@@ -55,7 +55,7 @@ export function SolutionsScreen() {
         <span className="pf-country"><IconPin size={14}/>{t("Egypt")}</span>
       </header>
       <section className="pf-hero pf-sol-hero">
-        <img className="pf-hero-photo" src="/photos/solutions-hero.webp" alt="" fetchPriority="high"/>
+        <img className="pf-hero-photo" src="/photos/solutions-hero.webp" alt={t("Solar panels in a DESUN installation")} fetchPriority="high"/>
         <div className="pf-hero-copy"><p className="pf-kicker">{t("Solar solutions")}</p><h1>{t("Built for a brighter Egypt")}</h1><p>{t("Complete solar and energy solutions for homes, businesses and industries across Egypt.")}</p><button className="pf-primary" onClick={focusSearch}>{t("Find your solution")} <IconArrowRight size={17}/></button></div>
       </section>
 

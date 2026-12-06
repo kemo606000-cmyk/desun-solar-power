@@ -1,3 +1,4 @@
+import { apiBase as MONITOR_API_URL } from "./apiConfig";
 import { useEffect, useMemo, useState } from "react";
 
 import { useI18n } from "./i18n";
@@ -68,11 +69,6 @@ const EMPTY_LIVE: MonitorLiveData = {
   lastUpdate: new Date().toISOString(),
 };
 
-const MONITOR_API_URL =
-  import.meta.env.VITE_AI_API_URL?.replace(/\/$/, "") || "http://localhost:3001";
-
-
-
 export function LegacyMonitorScreen() {
 
   const nav = useNav();
@@ -93,6 +89,7 @@ const [historyError, setHistoryError] = useState(false);
 
   const fetchMonitorData = async (showToast = false) => {
     try {
+      if (!MONITOR_API_URL) throw new Error("Monitor connection unavailable");
       const response = await fetch(`${MONITOR_API_URL}/api/monitor`, {
         method: "GET",
         headers: { Accept: "application/json" },
@@ -166,6 +163,7 @@ const [historyError, setHistoryError] = useState(false);
 
   async function loadHistory() {
     try {
+      if (!MONITOR_API_URL) throw new Error("Monitor connection unavailable");
       const response = await fetch(
         `${MONITOR_API_URL}/api/monitor/history?range=today`,
         { cache: "no-store" }

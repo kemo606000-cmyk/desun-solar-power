@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
+import { apiUrl } from "./apiConfig";
 
 let pushInitialized = false;
 
@@ -18,12 +19,12 @@ pushInitialized = true;
 
   let permission = await PushNotifications.checkPermissions();
 
-  if (permission.receive === "prompt") {
+  if (permission.receive === "prompt" || permission.receive === "prompt-with-rationale") {
     permission = await PushNotifications.requestPermissions();
   }
 
   if (permission.receive !== "granted") {
-    console.warn("Notification permission denied");
+    pushInitialized = false;
     return;
   }
 
@@ -32,49 +33,41 @@ pushInitialized = true;
     async (token) => {
       try {
         await onToken(token.value);
-        console.log("DESUN device registered");
       } catch (error) {
-        console.error("Token registration failed", error);
+        console.error("Token registration failed");
       }
     }
   );
 
   await PushNotifications.addListener(
     "registrationError",
-    (error) => {
-      console.error("FCM registration error", error);
+    () => {
+      console.error("FCM registration error");
     }
   );
 
   await PushNotifications.addListener(
     "pushNotificationReceived",
-    (notification) => {
-      console.log("DESUN notification received");
+    () => {
+      window.dispatchEvent(new Event("desun:alerts-updated"));
     }
   );
 
   await PushNotifications.addListener(
     "pushNotificationActionPerformed",
     (action) => {
-      console.log("DESUN notification opened");
+      window.dispatchEvent(new CustomEvent("desun:alerts-open", { detail: action.notification.data?.inverterId }));
     }
   );
 
   await PushNotifications.register();
 }
-const API_BASE = (
-  import.meta.env.VITE_AI_API_URL ||
-  "http://localhost:3001"
-)
-  .replace(/\/+$/, "")
-  .replace(/\/api\/ai$/, "");
-
 export async function registerDeviceToken(
   token: string,
   accessToken: string
 ) {
   const response = await fetch(
-    `${API_BASE}/api/notifications/register-token`,
+    apiUrl("/api/notifications/register-token"),
     {
       method: "POST",
       headers: {
@@ -103,7 +96,7 @@ export async function unregisterDeviceToken(
   if (!token) return;
 
   const response = await fetch(
-    `${API_BASE}/api/notifications/unregister-token`,
+    apiUrl("/api/notifications/unregister-token"),
     {
       method: "POST",
       headers: {

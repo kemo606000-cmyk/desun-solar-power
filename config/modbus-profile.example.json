@@ -1,5 +1,6 @@
 {
   "brand": "growatt",
+  "reference": "MANUFACTURER_DOCUMENT_AND_REVISION",
   "model": "REPLACE_WITH_EXACT_MODEL",
   "transport": "modbus-tcp",
   "host": "192.0.2.10",

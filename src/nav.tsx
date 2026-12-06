@@ -6,6 +6,9 @@ export type Route =
   | { name: "home" | "solutions" | "projects" | "monitor" | "more" }
   | { name: "solution"; id: string }
   | { name: "project"; id: string }
+  | { name: "monitor-section"; section: "analytics" | "devices" }
+  | { name: "monitor-section"; section: "alerts"; inverterId?: string }
+  | { name: "not-found" }
   | { name: "energy-flow" }
   | { name: "consultation"; step?: number }
   | { name: "calculator" }
@@ -30,6 +33,7 @@ function isTabName(n: string): n is TabName {
 }
 
 function routeToHash(r: Route): string {
+  if (r.name === "monitor-section") return `#/monitor/${r.section}${r.section === "alerts" && r.inverterId ? "/" + r.inverterId : ""}`;
   if (r.name === "solution") return `#/solution/${r.id}`;
   if (r.name === "project") return `#/project/${r.id}`;
   return `#/${r.name}`;
@@ -38,10 +42,13 @@ function routeToHash(r: Route): string {
 function hashToRoute(hash: string): Route | null {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (parts.length === 0) return { name: "home" };
-  const [a, b] = parts;
-  if (isTabName(a)) return { name: a };
-  if (a === "solution" && b) return { name: "solution", id: b };
-  if (a === "project" && b) return { name: "project", id: b };
+  const [a, b, c] = parts;
+  if (a === "monitor" && b === "alerts" && (parts.length === 2 || (parts.length === 3 && /^[a-f0-9-]{36}$/i.test(c)))) return { name: "monitor-section", section: "alerts", inverterId: c };
+  if (a === "login" && parts.length === 1) return { name: "account" };
+  if (a === "monitor" && parts.length === 2 && (b === "analytics" || b === "devices")) return { name: "monitor-section", section: b };
+  if (isTabName(a) && parts.length === 1) return { name: a };
+  if (a === "solution" && b && parts.length === 2) return { name: "solution", id: b };
+  if (a === "project" && b && parts.length === 2) return { name: "project", id: b };
   if (parts.length === 1 && (SIMPLE_ROUTES as string[]).includes(a)) {
     return { name: a } as Route;
   }
@@ -59,9 +66,9 @@ type NavCtx = {
 const Ctx = createContext<NavCtx | null>(null);
 
 export function NavProvider({ children }: { children: React.ReactNode }) {
-  const initial = hashToRoute(window.location.hash) ?? { name: "home" as const };
+  const initial = hashToRoute(window.location.hash) ?? { name: "not-found" as const };
   const [route, setRoute] = useState<Route>(initial);
-  const [tab, setTab] = useState<TabName>(isTabName(initial.name) ? initial.name : "home");
+  const [tab, setTab] = useState<TabName>(initial.name === "monitor-section" ? "monitor" : isTabName(initial.name) ? initial.name : "home");
   const apply = useCallback((r: Route) => {
     const hash = routeToHash(r);
     if (window.location.hash !== hash) {
@@ -69,7 +76,8 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
       window.history.pushState({ ...window.history.state, desunNavigation: true }, "", hash);
     }
     setRoute(r);
-    if (isTabName(r.name)) setTab(r.name);
+    if (r.name === "monitor-section") setTab("monitor");
+    else if (isTabName(r.name)) setTab(r.name);
     window.scrollTo(0, 0);
   }, []);
 
@@ -84,12 +92,11 @@ export function NavProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onHash = () => {
-      const r = hashToRoute(window.location.hash);
-      if (r) {
-        setRoute(r);
-        if (isTabName(r.name)) setTab(r.name);
-        window.scrollTo(0, 0);
-      }
+      const r = hashToRoute(window.location.hash) ?? { name: "not-found" as const };
+      setRoute(r);
+      if (r.name === "monitor-section") setTab("monitor");
+      else if (isTabName(r.name)) setTab(r.name);
+      window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);

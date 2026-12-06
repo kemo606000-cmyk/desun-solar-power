@@ -10,3 +10,4 @@ createRoot(document.getElementById('root')!).render(
   </React.StrictMode>
 );
 import "./components/desun-polish/polish.css";
+import "./liquid-glass.css";

@@ -192,7 +192,7 @@
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
-.desun-ai-composer input {
+.desun-ai-composer textarea {
   flex: 1;
   min-width: 0;
   min-height: 46px;
@@ -203,8 +203,8 @@
   background: var(--surface-2);
   font: 400 16px/1.4 var(--font);
 }
-.desun-ai-composer input:placeholder-shown { direction: inherit; text-align: start; }
-.desun-ai-composer input::placeholder { color: var(--ink-3); opacity: 1; }
+.desun-ai-composer textarea:placeholder-shown { direction: inherit; text-align: start; }
+.desun-ai-composer textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ai-send {
   flex: none;
   display: grid;
@@ -236,35 +236,11 @@
   .desun-ai-fab, .ai-spark svg, .ai-suggestion { transition: none; }
 }
 
-/* DESUN integration of the official Astryx chat controls. */
-.desun-astryx-composer {
-  flex: none;
-  min-width: 0;
-  padding: 10px clamp(12px, 3vw, 18px);
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-.desun-astryx-composer [contenteditable="true"] {
-  font-size: 16px;
-  max-height: min(22dvh, 140px);
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-}
-.desun-request-status { min-width: 0; max-width: 100%; white-space: normal; margin-block-end: 8px; }
+.desun-ai-composer textarea { resize: vertical; max-height: min(25dvh, 140px); }
+.desun-request-status { min-width: 0; max-width: 100%; white-space: normal; margin-block-end: 8px; color: var(--ink-2); font-size: .75rem; }
+.desun-request-status summary { cursor: pointer; padding-block: 5px; }
 .desun-request-pending { margin-block: 10px; }
-.desun-request-status [role="button"] { min-height: 44px; border-radius: 6px; }
-.desun-request-status [role="button"]:focus-visible,
-.desun-astryx-composer button:focus-visible,
-.desun-astryx-composer [contenteditable="true"]:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px;
-}
-@media (pointer: coarse) {
-  .desun-astryx-composer button { min-width: 44px; min-height: 44px; }
-}
-@media (max-height: 480px) { .desun-astryx-composer { padding-block: 5px; } }
-@media (prefers-reduced-motion: reduce) {
-  .desun-request-status *, .desun-astryx-composer * {
-    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
+.ai-table-scroll { overflow-x: auto; max-width: 100%; padding-block: 5px; }
+.ai-table-scroll table { width: max-content; min-width: 100%; border-collapse: collapse; }
+.ai-table-scroll :is(td, th) { padding: 7px 9px; border: 1px solid var(--line); text-align: start; }
+.ai-privacy { color: var(--ink-2); font-size: .76rem; margin: 0; padding: 6px 14px 0; }

@@ -22,6 +22,7 @@ export type RegisterDefinition = {
 export type ModbusProfile = {
   brand: InverterBrand;
   model: string;
+  reference?: string;
   transport: "modbus-tcp";
   host: string;
   port: number;

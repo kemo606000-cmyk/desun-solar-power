@@ -40,7 +40,7 @@ async function main() {
     throw new Error("SUPABASE_SECRET_KEY must contain a server secret or legacy service_role key, not a public key");
   }
   function dbError(label: string, error: { code?: string; message: string }) {
-    return new Error(`${label} (${error.code || "unknown"}): ${error.message.split(key).join("[REDACTED]")}`);
+    return new Error(`${label} (${error.code || "unknown"}): ${error.message.split(key!).join("[REDACTED]")}`);
   }
   const db = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },

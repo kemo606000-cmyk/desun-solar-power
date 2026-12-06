@@ -508,6 +508,7 @@ export type AppNotification = {
   body: string;
   time: string;
   group: "Today" | "Earlier";
+  inverterId?: string;
   unread: boolean;
 };
 
@@ -516,7 +517,7 @@ export const NOTIFICATIONS: AppNotification[] = [
     id: "n1",
     kind: "performance",
     title: "System performance update",
-    body: "Your monitored system generated 24.8 kWh today. Performance ratio is within the expected range for this time of year.",
+    body: "Open the public demonstration to explore today's simulated energy readings.",
     time: "09:12",
     group: "Today",
     unread: true,

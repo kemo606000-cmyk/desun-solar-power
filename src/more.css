@@ -39,7 +39,7 @@
   min-height: 230px;
   border-radius: 20px;
   padding: clamp(22px, 3vw, 34px);
-  background: #132c45 url('/Minya-solar-farm-project.jpg') center 56% / cover;
+  background: #132c45 url('/photos/Minya-solar-farm-project.webp') center 56% / cover;
   color: #fff;
 }
 .more-company::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(120deg, #0a253dec, #0a253db8 70%, #0a253d7a); }
@@ -66,3 +66,4 @@ html[dir="rtl"] :is(.more-header h1, .more-section h2, .more-company h2) { lette
 .more-trust .trust-cell .tv, .more-facts .tl-fact { color: var(--accent); }
 .more-partners .partner-cell { background: #fafbfd; border: 1px solid var(--line); }
 html[dir="rtl"] :is(.tl-year,.trust-cell .tl,.contact-line .ck) { letter-spacing: normal; }
+

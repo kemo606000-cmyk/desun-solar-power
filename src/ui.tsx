@@ -264,9 +264,9 @@ export function SubScreen({
           <IconChevronLeft size={22} />
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="appbar-title" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <h1 className="appbar-title" style={{ margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {title}
-          </div>
+          </h1>
           {sub && <div className="appbar-sub">{sub}</div>}
         </div>
         {right}
@@ -283,3 +283,4 @@ export function go(nav: ReturnType<typeof useNav>, r: Route) {
 }
 
 export { IconX };
+

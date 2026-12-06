@@ -40,18 +40,18 @@ export function PaperFold({ size = 155, color = "var(--accent)", duration = 2.1,
 // Once per browser tab session; original DESUN artwork, not AI-redrawn.
 export function BrandIntro() {
   const [visible, setVisible] = useState(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !["", "#/", "#/home"].includes(location.hash)) return false;
     try { return sessionStorage.getItem("desun.intro.v3") !== "1"; } catch { return false; }
   });
-  const { t } = useI18n();
+  const { t, resolvedTheme } = useI18n();
   useEffect(() => {
     if (!visible) return;
-    const timer = window.setTimeout(() => setVisible(false), 2300);
+    const timer = window.setTimeout(() => setVisible(false), 380);
     return () => clearTimeout(timer);
   }, [visible]);
   useEffect(() => { if (!visible) { try { sessionStorage.setItem("desun.intro.v3", "1"); } catch {} } }, [visible]);
   if (!visible) return null;
-  return <div className="desun-brand-intro" aria-hidden="true">
-    {/* DESUN_OPTIONAL_INTRO_VIDEO */}<div className="desun-intro-light"/><img src="/desun-logo.png" alt="" draggable={false}/><span>{t("Clean energy · Stronger Egypt")}</span>
+  return <div className="desun-brand-intro" data-theme={resolvedTheme} aria-hidden="true">
+    {/* DESUN_OPTIONAL_INTRO_VIDEO */}<div className="desun-intro-light"/><img src={resolvedTheme === "dark" ? "/desun-logo-white.png" : "/desun-logo.png"} alt="" draggable={false}/><span>{t("Clean energy · Stronger Egypt")}</span>
   </div>;
 }

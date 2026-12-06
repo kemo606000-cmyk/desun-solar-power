@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 528" preserveAspectRatio="none">
+  <defs>
+    <filter id="feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0.68" stop-color="white"/><stop offset="0.86" stop-color="white" stop-opacity=".88"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="704" height="528" style="mask-type:alpha"><rect width="704" height="528" fill="url(#ground)"/></mask>
+  </defs>
+  <g mask="url(#fade)"><path fill="white" filter="url(#feather)" d="M-20 119 L15 109 L43 116 L69 105 L100 92 L128 107 L160 123 L188 116 L242 96 L300 77 L355 60 L400 44 L458 65 L517 87 L573 107 L616 120 L630 91 L654 86 L674 102 L704 77 L724 80 L724 550 L-20 550 Z"/></g>
+</svg>

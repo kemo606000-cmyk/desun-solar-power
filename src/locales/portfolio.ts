@@ -116,6 +116,7 @@ export default {
   "From hotels and factories to farms and solar lighting, our projects span multiple sectors.": ["تغطي مشروعاتنا قطاعات متعددة، من الفنادق والمصانع إلى المزارع والإنارة الشمسية.", "我们的项目涵盖酒店、工厂、农场和太阳能照明等多个领域。"],
   "View projects": ["عرض المشروعات", "查看项目"],
   "Project references": ["مشروعات مرجعية", "项目案例"],
+  "Featured references": ["مشروعات مختارة", "精选项目案例"],
   "Sectors": ["قطاعات", "行业"],
   "Delivered work": ["مشروعات تم تسليمها", "已交付项目"],
   "Projects ({count})": ["المشروعات ({count})", "项目（{count}）"],

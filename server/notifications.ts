@@ -7,11 +7,7 @@ import {
 
 import { getMessaging } from "firebase-admin/messaging";
 
-const firebaseApp = getApps().length
-  ? getApp()
-  : initializeApp({
-      credential: applicationDefault(),
-    });
+const firebaseApp = () => getApps().length ? getApp() : initializeApp({ credential: applicationDefault() });
 
 export async function sendPushNotification(
   token: string,
@@ -19,7 +15,7 @@ export async function sendPushNotification(
   body: string,
   data: Record<string, string> = {},
 ) {
-  const messageId = await getMessaging(firebaseApp).send({
+  const messageId = await getMessaging(firebaseApp()).send({
     token,
     notification: {
       title,
@@ -30,8 +26,6 @@ export async function sendPushNotification(
       priority: "high",
     },
   });
-
-  console.log("DESUN notification sent:", messageId);
 
   return messageId;
 }

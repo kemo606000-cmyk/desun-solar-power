@@ -11,7 +11,7 @@ export type MonitoringResponse = {
   gridPower: number | null;      // kW, + import, - export (if supported)
   loadPower: number | null;      // kW
   battery: number | null;        // % SoC
-  batteryPower: number | null;   // kW, sign depends on mapped device convention
+  batteryPower: number | null;   // kW, positive charging, negative discharging after profile conversion
   todayEnergy: number | null;    // kWh
   totalEnergy: number | null;    // kWh
   temperature: number | null;    // °C
@@ -28,16 +28,17 @@ function emptyResponse(mode: MonitoringResponse["mode"]): MonitoringResponse {
   };
 }
 
+const cairoClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
 function hourInCairo(now: Date): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(now);
+  const parts = cairoClock.formatToParts(now);
   return Number(parts.find((p) => p.type === "hour")?.value ?? "0") +
     Number(parts.find((p) => p.type === "minute")?.value ?? "0") / 60;
 }
 
-function demoData(): MonitoringResponse {
-  const now = new Date();
+export function demoData(now = new Date()): MonitoringResponse {
   const hour = hourInCairo(now);
   const daylight = Math.max(0, Math.sin(Math.PI * (hour - 6) / 12));
   const pvPower = Number((4.2 * daylight).toFixed(2));

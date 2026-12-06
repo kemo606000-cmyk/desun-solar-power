@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useI18n } from "./i18n";
-import { PreferenceOptions } from "./Preferences";
+import { useNotifications } from "./notifications";
 import "./more.css";
 import { DesunLogo } from "./logo";
-import { COMPANY, NOTIFICATIONS, SOLUTIONS, TIMELINE, type AppNotification } from "./data";
+import { COMPANY, SOLUTIONS, TIMELINE, type AppNotification } from "./data";
 import {
   IconAlert, IconBell, IconBuilding, IconClock, IconConsult, IconDoc,
   IconDownload, IconInfo, IconLayers, IconMail, IconMonitorChart,
@@ -39,63 +39,22 @@ export function MoreScreen() {
         <h1>{t("More")}</h1>
         <p>{t("Account, preferences and support.")}</p>
       </header>
-
-      <div className="more-grid">
-        <div className="more-column">
-          <section className="more-section">
-            <h2>{t("Your account")}</h2>
-            <div className="more-card">
-              <RowItem icon={<IconUsers size={19} />} title={session ? t("My Account") : t("Sign in / Create account")}
-                sub={loading ? t("Checking session…") : session?.user.email || t("Access your DESUN solar systems")}
-                onClick={() => nav.navigate({ name: "account" })} />
-            </div>
-          </section>
-          <section className="more-section">
-            <h2>{t("Settings")}</h2>
-            <div className="more-card more-preferences">
-              <div className="more-pref">
-                <PreferenceOptions section="language" />
-              </div>
-              <div className="more-pref">
-                <PreferenceOptions section="theme" />
-              </div>
-            </div>
-          </section>
-          <section className="more-section">
-            <h2>{t("Support")}</h2>
-            <div className="more-card">
-              <RowItem icon={<IconConsult size={18} />} title={t("Request Consultation")} sub={t("Free engineering assessment")} onClick={() => nav.navigate({ name: "consultation" })} />
-              <RowItem icon={<IconDownload size={18} />} title={t("Company Brochure")} sub={t("Request a copy by email")} onClick={() => setBrochureOpen(true)} />
-              <RowItem icon={<IconMail size={18} />} title={t("Contact Us")} sub={t("Office, email, phone and directions")} onClick={() => nav.navigate({ name: "contact" })} />
-            </div>
-          </section>
-        </div>
-
-        <div className="more-column">
-          <section className="more-company">
-            <div className="more-identity"><DesunLogo size={28} /></div>
-            <h2>{t("Solar power in Egypt")}</h2>
-            <p>{t("Solar solutions for homes, businesses, industry and government across Egypt.")}</p>
-            <div className="more-company-meta"><span><IconPin size={15} /> {t("El Obour City, Qalyubia, Egypt")}</span>
-              <span><IconClock size={15} /> {t("Sat–Thu · 9:00–17:00 · Support 24/7")}</span></div>
-          </section>
-          <section className="more-section">
-            <h2>{t("Explore")}</h2>
-            <div className="more-card">
-              <RowItem icon={<IconInfo size={18} />} title={t("About DESUN")} sub={t("Our story since 2009")} onClick={() => nav.navigate({ name: "about" })} />
-              <RowItem icon={<IconLayers size={18} />} title={t("Our Services")} sub={t("Solar solutions and engineering services")} onClick={() => nav.navigate({ name: "services" })} />
-              <RowItem icon={<IconBuilding size={18} />} title={t("Projects")} sub={t("Explore completed installations")} onClick={() => nav.switchTab("projects")} />
-              <RowItem icon={<IconUsers size={18} />} title={t("Partners")} onClick={() => nav.navigate({ name: "partners" })} />
-            </div>
-          </section>
-          <section className="more-section">
-            <h2>{t("Legal")}</h2>
-            <div className="more-card">
-              <RowItem icon={<IconShield size={18} />} title={t("Privacy Policy")} onClick={() => nav.navigate({ name: "privacy" })} />
-              <RowItem icon={<IconDoc size={18} />} title={t("Terms")} onClick={() => nav.navigate({ name: "terms" })} />
-            </div>
-          </section>
-        </div>
+      <nav className="glass-link-strip" aria-label={t("Explore")}>
+        <button onClick={() => nav.switchTab("solutions")}>{t("Solutions")}</button>
+        <button onClick={() => nav.switchTab("projects")}>{t("Projects")}</button>
+        <button onClick={() => nav.navigate({ name: "services" })}>{t("Services")}</button>
+      </nav>
+      <div className="more-directory">
+        <RowItem title={t("Customer account")} sub={loading ? t("Checking session…") : session?.user.email || t("Access your DESUN solar systems")} onClick={() => nav.navigate({ name: "account" })} />
+        <RowItem title={t("Display settings")} sub={t("Language and appearance")} onClick={() => window.dispatchEvent(new Event("desun:preferences"))} />
+        <RowItem title={t("DESUN Assistant")} sub={t("Explore solar concepts and readings")} onClick={() => window.dispatchEvent(new Event("desun:assistant"))} />
+        <RowItem title={t("Consultation")} sub={t("Free engineering assessment")} onClick={() => nav.navigate({ name: "consultation" })} />
+        <RowItem title={t("About DESUN")} sub={t("Our story since 2009")} onClick={() => nav.navigate({ name: "about" })} />
+        <RowItem title={t("Contact Us")} sub={t("Office, email, phone and directions")} onClick={() => nav.navigate({ name: "contact" })} />
+        <RowItem title={t("Partners")} onClick={() => nav.navigate({ name: "partners" })} />
+        <RowItem title={t("Privacy Policy")} onClick={() => nav.navigate({ name: "privacy" })} />
+        <RowItem title={t("Terms")} onClick={() => nav.navigate({ name: "terms" })} />
+        <RowItem title={t("Company Brochure")} sub={t("Request a copy by email")} onClick={() => setBrochureOpen(true)} />
       </div>
       <p className="more-version">{t("DESUN Solar Power Egypt · v1.0.0")}</p>
       <BrochureSheet open={brochureOpen} onClose={() => setBrochureOpen(false)} />
@@ -137,7 +96,7 @@ export function AboutScreen() {
   return (
     <SubScreen title={t("About DESUN")} sub={t("Engineering discipline behind every kilowatt")}>
       <div className="hpad mt-3">
-        <img className="more-sub-photo" src="/Desun-Factory-project.jpg" alt={t("DESUN factory solar installation")} />
+        <img className="more-sub-photo" src="/photos/Desun-Factory-project.webp" alt={t("DESUN factory solar installation")} loading="lazy" decoding="async" />
       </div>
 
       <div className="hpad mt-5">
@@ -196,9 +155,6 @@ export function ServicesScreen() {
             style={{ cursor: "pointer", textAlign: "start", fontFamily: "var(--font)", width: "100%" }}
             onClick={() => nav.navigate({ name: "solution", id: s.id })}
           >
-            <span className="row-icon" style={{ flex: "0 0 38px", width: 38, height: 38 }}>
-              <IconPanel size={18} />
-            </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="t-h3">{t(s.title)}</div>
               <div className="t-caption mt-2" >
@@ -274,7 +230,7 @@ export function ContactScreen() {
   return (
     <SubScreen title={t("Contact Us")} sub={t("DESUN Solar Power · Egypt")}>
       <div className="hpad mt-3">
-        <img className="more-sub-photo" src="/Plaza-obour-project.jpg" alt={t("Solar installation in Obour City")} />
+        <img className="more-sub-photo" src="/photos/Plaza-obour-project.webp" alt={t("Solar installation in Obour City")} loading="lazy" decoding="async" />
       </div>
 
       <div className="hpad mt-4">
@@ -349,28 +305,28 @@ export function NotificationsScreen() {
   const { t, lang } = useI18n();
   const nav = useNav();
   const toast = useToast();
-  const [items, setItems] = useState<AppNotification[]>(NOTIFICATIONS);
+  const { items, accountInbox, status, reload, markRead, clearDemo } = useNotifications();
   const [confirmClear, setConfirmClear] = useState(false);
 
   const unread = items.filter((n) => n.unread).length;
   const groups = ["Today", "Earlier"] as const;
 
-  const markAllRead = () => {
-    setItems((xs) => xs.map((n) => ({ ...n, unread: false })));
-    toast(t("All notifications marked as read"));
+  const markAllRead = async () => {
+    if (await markRead(items.filter(item => item.unread).map(item => item.id))) toast(t("All notifications marked as read"));
+    else toast(t("Could not update notifications."));
   };
 
   return (
     <SubScreen
       title={t("Notifications")}
-      sub={unread ? t("Sample notifications · Unread: {count}", { count: unread.toLocaleString(lang) }) : t("Sample notifications · All caught up")}
+      sub={accountInbox ? t("System notifications") : unread ? t("Sample notifications · Unread: {count}", { count: unread.toLocaleString(lang) }) : t("Sample notifications · All caught up")}
       right={
-        items.length > 0 && (
+        unread > 0 && (
           <button className="btn btn-sm btn-quiet" onClick={markAllRead}>{t("Mark read")}</button>
         )
       }
     >
-      {items.length === 0 ? (
+      {status === "loading" ? <p className="hpad" role="status">{t("Loading…")}</p> : status === "error" ? <div className="hpad" role="alert"><p>{t("Could not load notifications.")}</p><button className="btn" onClick={reload}>{t("Retry")}</button></div> : items.length === 0 ? (
         <EmptyState
           icon={<IconBell size={22} />}
           title={t("No notifications")}
@@ -396,7 +352,14 @@ export function NotificationsScreen() {
                       className="card card-pad flex gap-3"
                       style={{ cursor: "pointer", textAlign: "start", fontFamily: "var(--font)", width: "100%", borderColor: n.unread ? "color-mix(in srgb, var(--accent) 35%, var(--line))" : undefined, background: n.unread ? "color-mix(in srgb, var(--accent) 5%, var(--surface))" : undefined }}
                       aria-label={n.unread ? t("Unread: {title}", { title: t(n.title) }) : t(n.title)}
-                      onClick={() => setItems((xs) => xs.map((x) => x.id === n.id ? { ...x, unread: false } : x))}
+                      onClick={() => {
+                        if (n.unread) void markRead([n.id]).then(ok => { if (!ok) toast(t("Could not update notifications.")); });
+                        if (n.inverterId) nav.navigate({ name: "monitor-section", section: "alerts", inverterId: n.inverterId });
+                        else if (n.kind === "performance") nav.navigate({ name: "monitor-section", section: "analytics" });
+                        else if (["maintenance", "service"].includes(n.kind)) nav.navigate({ name: "services" });
+                        else if (n.kind === "project") nav.navigate({ name: "projects" });
+                        else if (n.kind === "consultation") nav.navigate({ name: "consultation" });
+                      }}
                     >
                       <span className="row-icon" style={{ flex: "0 0 38px", width: 38, height: 38 }}>
                         {meta.icon}
@@ -423,7 +386,7 @@ export function NotificationsScreen() {
         })
       )}
 
-      {items.length > 0 && (
+      {!accountInbox && items.length > 0 && (
         <div className="hpad mt-6">
           <button className="btn btn-outline" onClick={() => setConfirmClear(true)}>{t("Clear all notifications")}</button>
         </div>
@@ -435,7 +398,7 @@ export function NotificationsScreen() {
         body={t("This clears the sample notifications from this view.")}
         confirmLabel={t("Clear all")}
         onConfirm={() => {
-          setItems([]);
+          clearDemo();
           setConfirmClear(false);
           toast(t("Notifications cleared"));
         }}

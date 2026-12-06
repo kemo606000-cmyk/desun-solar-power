@@ -1,12 +1,10 @@
 import { PasswordEye, PasswordStrength } from "./components/desun-polish/Polish";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./auth";
-import { supabase } from "./supabaseClient";
 import { useNav } from "./nav";
 import { SubScreen } from "./ui";
 import { useI18n } from "./i18n";
 import { IconMonitorChart, IconChevronLeft, IconRefresh } from "./icons";
-import { DesunLogo } from "./logo";
 import "./account.css";
 import { unregisterDeviceToken } from "./pushNotifications";
 
@@ -50,6 +48,7 @@ function messageOf(error: unknown) {
 }
 
 function AddSolarSystem({ owner, onSaved, disabled }: { owner: string; onSaved: () => void; disabled: boolean }) {
+  const { client: supabase } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -138,6 +137,7 @@ const DEVICE_STATUSES: Record<string, string> = {
 };
 
 function InverterRegistration({ owner, plantId, disabled }: { owner: string; plantId: string; disabled: boolean }) {
+  const { client: supabase } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [brand, setBrand] = useState<InverterBrand | null>(null);
@@ -235,9 +235,9 @@ function InverterRegistration({ owner, plantId, disabled }: { owner: string; pla
 
 export function AccountScreen() {
   const { t, lang } = useI18n();
-  const { session, loading, configured } = useAuth();
+  const { client: supabase, session, loading, configured, recovery, clearRecovery } = useAuth();
   const nav = useNav();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -267,7 +267,7 @@ export function AccountScreen() {
     }
     void load();
     return () => { active = false; };
-  }, [owner, retry]);
+  }, [supabase, owner, retry]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -275,7 +275,19 @@ export function AccountScreen() {
     setError(""); setNotice(""); setBusy(true);
     try {
       const credentials = { email: email.trim(), password };
-      if (mode === "signup") {
+      if (recovery && session) {
+        if (password.length < 8) throw new Error("Use at least 8 characters.");
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        clearRecovery();
+        setNotice("Password updated.");
+      } else if (mode === "forgot") {
+        const redirect = new URL(window.location.href);
+        redirect.hash = "#/account";
+        redirect.search = "";
+        await supabase.auth.resetPasswordForEmail(credentials.email, { redirectTo: redirect.href });
+        setNotice("If recovery is available, check your inbox and open the link in this browser.");
+      } else if (mode === "signup") {
         const redirect = new URL(window.location.href);
         redirect.hash = ""; redirect.search = "";
         const { data, error } = await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: redirect.href } });
@@ -289,7 +301,7 @@ export function AccountScreen() {
         if (error) throw error;
       }
       setPassword(""); setShow(false);
-    } catch (e) { setError(messageOf(e)); setRejectCount(n => n + 1); }
+    } catch { setError("Could not complete the account request. Check your details and try again."); setRejectCount(n => n + 1); }
     finally { setBusy(false); }
   }
 
@@ -297,7 +309,9 @@ export function AccountScreen() {
     if (!supabase || busy) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      if (session?.access_token) await unregisterDeviceToken(session.access_token);
+      if (session?.access_token) await unregisterDeviceToken(session.access_token).catch(() => {
+        console.warn("Push token could not be unregistered");
+      });
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
       setPlants([]); setLoadedOwner(undefined); setEmail(""); setPassword(""); setMode("login");
@@ -306,15 +320,14 @@ export function AccountScreen() {
     finally { setBusy(false); }
   }
 
-  const changeMode = (next: "login" | "signup") => {
+  const changeMode = (next: "login" | "signup" | "forgot") => {
     setMode(next); setError(""); setNotice(""); setPassword(""); setShow(false);
   };
 
   return (
     <SubScreen title={t("DESUN Account")}>
-      <div className="desun-account">
+      <div className="desun-account" data-auth={session ? "member" : "guest"}>
         <header className="da-hero">
-          <DesunLogo dark size={25} />
           <div>
             <h1>{t(session ? "Your solar systems" : "Customer account")}</h1>
             <p>{t(session ? "Manage your installations and inverter registrations." : "Sign in to your DESUN account or create a new one.")}</p>
@@ -322,9 +335,20 @@ export function AccountScreen() {
         </header>
         {loading ? <p role="status" className="da-panel">{t("Checking your account…")}</p> : !configured ? (
           <section className="da-panel"><h2>{t("Account connection unavailable")}</h2><p>{t("Account access is unavailable. You can still browse DESUN and explore the public demo monitor.")}</p></section>
+        ) : recovery && session ? (
+          <section className="da-panel da-auth-panel">
+            <h2>{t("Set a new password")}</h2>
+            <form className="da-form" onSubmit={submit}>
+              <label htmlFor="da-new-password">{t("New password")}</label>
+              <input id="da-new-password" type="password" autoComplete="new-password" minLength={8} required
+                value={password} onChange={e => setPassword(e.target.value)} disabled={busy}/>
+              <PasswordStrength value={password}/>
+              <button className="da-primary" disabled={busy}>{t("Update password")}</button>
+            </form>
+          </section>
         ) : session ? (
           <>
-            <section className="da-panel"><p className="da-kicker">{t("Signed in as")}</p><h2 className="da-email"><bdi>{session.user.email || t("DESUN customer")}</bdi></h2><button className="da-secondary" disabled={busy} onClick={signOut}>{t(busy ? "Signing out…" : "Sign out")}</button></section>
+            <section className="da-panel da-profile"><div className="da-profile-avatar" aria-hidden="true">{(session.user.email || "D").charAt(0).toUpperCase()}</div><div className="da-profile-copy"><p className="da-kicker">{t("Signed in as")}</p><h2 className="da-email"><bdi>{session.user.email || t("DESUN customer")}</bdi></h2></div><button className="da-text" disabled={busy} onClick={signOut}>{t(busy ? "Signing out…" : "Sign out")}</button></section>
             <section className="da-panel">
               <div className="da-heading"><h2>{t("My solar systems")}</h2><button className="da-text" onClick={() => setRetry(n => n + 1)}><IconRefresh size={15} />{t("Refresh")}</button></div>
               {plantsState === "loading" || loadedOwner !== owner ? <p role="status">{t("Loading your systems…")}</p> : plantsState === "error" ? <p role="alert">{t("Could not load your systems. Check your connection and select Refresh.")}</p> : plants.length === 0 ? <p>{t("No systems added yet. Add your first solar installation below.")}</p> : plants.map(plant => (
@@ -340,20 +364,23 @@ export function AccountScreen() {
             </section>
           </>
         ) : (
-          <section className="da-panel">
+          <section className="da-panel da-auth-panel">
             <div className="da-switch" role="group" aria-label={t("Account action")}>
               <button type="button" aria-pressed={mode === "login"} disabled={busy} onClick={() => changeMode("login")}>{t("Sign in")}</button>
               <button type="button" aria-pressed={mode === "signup"} disabled={busy} onClick={() => changeMode("signup")}>{t("Create account")}</button>
             </div>
-            <h2>{t(mode === "login" ? "Welcome back" : "Create your account")}</h2>
+            <h2>{t(mode === "forgot" ? "Reset your password" : mode === "login" ? "Welcome back" : "Create your account")}</h2>
             <form className="da-form" onSubmit={submit} data-rejected={Boolean(error && rejectCount) ? "true" : undefined}>
               <label htmlFor="da-email">{t("Email address")}</label>
               <input id="da-email" type="email" value={email} dir="ltr" onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" required disabled={busy} />
+              {mode !== "forgot" && <>
               <label htmlFor="da-password">{t("Password")}</label>
               <div className="da-password"><input id="da-password" aria-describedby={mode === "signup" ? "desun-strength-note" : undefined} type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required disabled={busy} /><PasswordEye show={show} onToggle={() => setShow(v => !v)} disabled={busy}/></div>
               {mode === "signup" && <PasswordStrength value={password}/>}
               {mode === "signup" && <p className="da-note">{t("Use at least 8 characters. Email confirmation may be required.")}</p>}
-              <button className="da-primary" disabled={busy} type="submit">{t(busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account")}</button>
+              </>}
+              <button className="da-primary" disabled={busy} type="submit">{t(busy ? "Please wait…" : mode === "forgot" ? "Send reset link" : mode === "login" ? "Sign in" : "Create account")}</button>
+              {mode === "forgot" ? <button type="button" className="da-text" onClick={() => changeMode("login")}>{t("Back to sign in")}</button> : <button type="button" className="da-text" onClick={() => changeMode("forgot")}>{t("Forgot password?")}</button>}
             </form>
           </section>
         )}

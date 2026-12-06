@@ -1,45 +1,47 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "./supabaseClient";
+import type { Session, SupabaseClient } from "@supabase/supabase-js";
+import { loadSupabase, supabaseConfigured } from "./supabaseClient";
 import {
   initializePushNotifications,
   registerDeviceToken,
 } from "./pushNotifications";
 
-type AuthState = { session: Session | null; loading: boolean; configured: boolean };
+type AuthState = { client: SupabaseClient | null; session: Session | null; loading: boolean; configured: boolean; recovery: boolean; clearRecovery: () => void };
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(Boolean(supabase));
+  const [recovery, setRecovery] = useState(false);
+  const [loading, setLoading] = useState(supabaseConfigured);
+  const [client, setClient] = useState<SupabaseClient | null>(null);
   useEffect(() => {
-    if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-      setLoading(false);
+    let current = true;
+    let unsubscribe: (() => void) | undefined;
+    void loadSupabase()?.then(connected => {
+      if (!current) return;
+      const { data } = connected.auth.onAuthStateChange((event, next) => {
+        if (event === "PASSWORD_RECOVERY") setRecovery(true);
+        if (event === "SIGNED_OUT") setRecovery(false);
+        setClient(connected);
+        setSession(next);
+        setLoading(false);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    }).catch(() => {
+      if (current) setLoading(false);
     });
-    return () => data.subscription.unsubscribe();
+    return () => { current = false; unsubscribe?.(); };
   }, []);
-useEffect(() => {
-  if (!session || !supabase) return;
 
-  const client = supabase;
+  useEffect(() => {
+    if (!session || !client) return;
+    initializePushNotifications(async token => {
+      const { data, error } = await client.auth.getSession();
+      if (!error && data.session) await registerDeviceToken(token, data.session.access_token);
+    }).catch(() => console.warn("DESUN push setup failed"));
+  }, [client, session?.user.id]);
 
-  initializePushNotifications(async (token) => {
-    const { data, error } = await client.auth.getSession();
-
-    if (error || !data.session) return;
-
-    await registerDeviceToken(
-      token,
-      data.session.access_token
-    );
-  }).catch((error) => {
-    console.error("DESUN push setup failed", error);
-  });
-}, [session?.user.id]);
-
-  return <AuthContext.Provider value={{ session, loading, configured: Boolean(supabase) }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ client, session, loading, configured: Boolean(client), recovery, clearRecovery: () => setRecovery(false) }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

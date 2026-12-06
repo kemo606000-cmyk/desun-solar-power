@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { COMPANY } from "./data";
+import { apiBase, apiUrl } from "./apiConfig";
 import { useI18n } from "./i18n";
 import {
   IconAlert, IconArrowLeft, IconArrowRight, IconBattery, IconBuilding, IconCheck,
@@ -35,6 +36,16 @@ const EMPTY = {
 };
 type Form = typeof EMPTY;
 type Errors = Partial<Record<keyof Form, string>>;
+const draftKey = "desun.consultation.choices";
+function savedChoices(): Pick<Form, "purpose" | "solution"> {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? "{}");
+    return {
+      purpose: PURPOSES.some(option => option.id === saved.purpose) ? saved.purpose : "",
+      solution: SOLUTION_TYPES.some(option => option.id === saved.solution) ? saved.solution : "",
+    };
+  } catch { return { purpose: "", solution: "" }; }
+}
 
 function normalizeDigits(raw: string) {
   return raw.normalize("NFKC")
@@ -121,7 +132,7 @@ const TITLES = [
   ["Which solution interests you?", "If you are unsure, our engineers can help you choose."],
   ["Monthly electricity bill", "An approximate figure in Egyptian pounds is enough."],
   ["Where is your project?", "Tell us where the system will be installed."],
-  ["Contact information", "How should our engineers reach you?"],
+  ["How can we reach you?", "How should our engineers reach you?"],
   ["Review your request", "Check the details and add anything else our engineers should know."],
 ];
 
@@ -134,10 +145,14 @@ function DisplaySettingsButton() {
 export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
   const { t, lang } = useI18n();
   const locale = lang === "ar" ? "ar-EG" : lang === "zh" ? "zh-CN" : "en-EG";
-  const [step, setStep] = useState(() => Math.min(Math.max(Math.trunc(initialStep || 0), 0), STEPS.length - 1));
-  const [form, setForm] = useState<Form>(EMPTY);
+  const [step, setStep] = useState(() => Math.min(Math.max(Math.trunc(initialStep ?? (savedChoices().purpose && savedChoices().solution ? 2 : savedChoices().purpose ? 1 : 0)), 0), STEPS.length - 1));
+  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, ...savedChoices() }));
   const [errors, setErrors] = useState<Errors>({});
   const [draftReady, setDraftReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [reference, setReference] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState(false);
+  const pending = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusNextStep = useRef(false);
   useEffect(() => {
@@ -146,7 +161,14 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
       window.scrollTo(0, 0);
       focusNextStep.current = false;
     }
-  }, [step, draftReady]);
+  }, [step, draftReady, reference]);
+
+  useEffect(() => {
+    try {
+      if (reference) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, JSON.stringify({ purpose: form.purpose, solution: form.solution }));
+    } catch { /* Consultation is usable without session storage. */ }
+  }, [form.purpose, form.solution, reference]);
 
   const set = (key: keyof Form, value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -157,7 +179,7 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
     setErrors({});
     setStep(to);
   }
-  function next(e: React.FormEvent) {
+  async function next(e: React.FormEvent) {
     e.preventDefault();
     const start = step === STEPS.length - 1 ? 0 : step;
     for (let index = start; index <= step; index++) {
@@ -170,8 +192,29 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
     }
     if (step < STEPS.length - 1) go(step + 1);
     else {
-      focusNextStep.current = true;
-      setDraftReady(true);
+      if (!apiBase) {
+        focusNextStep.current = true;
+        setDraftReady(true);
+        return;
+      }
+      if (pending.current) return;
+      pending.current = true;
+      setSubmitting(true);
+      setSubmitError(false);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(apiUrl("/api/consultations"), {
+          method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...form, monthlyBill: positiveNumber(form.bill), phone: normalizeDigits(form.phone) }),
+        });
+        if (!response.ok) throw new Error("Submission failed");
+        const result = await response.json();
+        if (typeof result.reference !== "string") throw new Error("Missing reference");
+        focusNextStep.current = true;
+        setReference(result.reference);
+      } catch { setSubmitError(true); }
+      finally { clearTimeout(timeout); pending.current = false; setSubmitting(false); }
     }
   }
 
@@ -184,6 +227,14 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
   ].filter(([, value]) => value.trim());
   const draft = [...summary, ...(form.details.trim() ? [["Additional information", form.details.trim()]] : [])]
     .map(([key, value]) => `${t(key)}: ${value}`).join("\r\n");
+
+  if (reference) return <SubScreen title={t("Consultation")}>
+    <section className="ds-form-shell"><div className="ds-form-panel">
+      <h1 ref={heading} tabIndex={-1}>{t("Consultation submitted")}</h1>
+      <p>{t("Keep this reference for follow-up with DESUN.")}</p>
+      <bdi dir="ltr">{reference}</bdi>
+    </div></section>
+  </SubScreen>;
 
   if (draftReady) {
     const mailto = `mailto:${COMPANY.email}?subject=${encodeURIComponent(t("Solar consultation request"))}&body=${encodeURIComponent(draft)}`;
@@ -228,10 +279,10 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
               aria-label={t(s)} />)}
           </ol>
         </div>
-        <form className="ds-form-panel" onSubmit={next} noValidate>
+        <form className="ds-form-panel" data-consultation-step={step + 1} onSubmit={next} noValidate>
           <div className="ds-form-heading">
             <h1 ref={heading} tabIndex={-1}>{t(TITLES[step][0])}</h1>
-            <p>{t(TITLES[step][1])}</p>
+            {step !== 4 && <p>{t(TITLES[step][1])}</p>}
           </div>
           {step < 2 && (() => {
             const key = step === 0 ? "purpose" : "solution";
@@ -258,10 +309,10 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
           {step === 4 && <>
             <TextField name="name" label="Full name" value={form.name} change={(v) => set("name", v)}
               error={errors.name} autoComplete="name" />
-            <TextField name="phone" label="Phone" type="tel" value={form.phone} change={(v) => set("phone", v)}
-              error={errors.phone} autoComplete="tel" placeholder="+20 …" />
             <TextField name="email" label="Email" type="email" value={form.email} change={(v) => set("email", v)}
               error={errors.email} autoComplete="email" placeholder="you@example.com" />
+            <TextField name="phone" label="Phone" type="tel" value={form.phone} change={(v) => set("phone", v)}
+              error={errors.phone} autoComplete="tel" placeholder="+20 …" />
             <TextField name="company" label="Company (optional)" value={form.company} change={(v) => set("company", v)}
               autoComplete="organization" />
           </>}
@@ -279,12 +330,15 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
             {step > 0 && <button type="button" className="ds-form-secondary" onClick={() => go(step - 1)}>
               <IconArrowLeft className="ds-direction" size={16} />{t("Back")}
             </button>}
-            <button type="submit" className="ds-form-primary">
-              {t(step === STEPS.length - 1 ? "Prepare email draft" : "Continue")}
+            <button type="submit" className="ds-form-primary" disabled={submitting}>
+              {t(submitting ? "Submitting…" : step === STEPS.length - 1 ? apiBase ? "Submit request" : "Prepare email draft" : step === 4 ? "Review request" : "Continue")}
               <IconArrowRight className="ds-direction" size={17} />
             </button>
           </div>
         </form>
+        {submitError && <div className="ds-form-panel"><p role="alert">{t("Request could not be submitted. Retry or prepare an email draft.")}</p>
+          <button className="ds-form-secondary" type="button" onClick={() => setDraftReady(true)}>{t("Prepare email draft")}</button>
+        </div>}
         <p className="ds-form-privacy"><IconShield size={16} />{t("You review your email before sharing your details with DESUN.")}</p>
       </div>
     </SubScreen>

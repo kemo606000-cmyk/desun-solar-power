@@ -369,6 +369,8 @@ export function Art({
         <img
           src={photo}
           alt=""
+          loading="lazy"
+          decoding="async"
           style={{ width: "100%", height: "100%", display: "block", objectFit: "cover" }}
         />
       ) : (
@@ -382,3 +384,4 @@ export function Art({
 }
 
 export type { Variant as ArtVariant };
+

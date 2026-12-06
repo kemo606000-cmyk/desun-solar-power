@@ -17,3 +17,5 @@ firebase-admin.json
 firebase-service-account.json
 *.jks
 *.keystore
+.vercel
+.env*

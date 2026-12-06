@@ -1,0 +1,174 @@
+.desun-redesign .ds-calculator {
+  padding-inline: clamp(18px, 5vw, 34px);
+  padding-block-end: 16px;
+}
+.desun-redesign .ds-calculator-intro {
+  display: grid;
+  gap: 6px;
+  max-width: none;
+  margin-block: 0 15px;
+}
+.desun-redesign .ds-calculator-intro h1 {
+  color: var(--ink);
+  font-size: clamp(25px, 6.8vw, 38px);
+  font-weight: 540;
+  letter-spacing: -.027em;
+}
+.desun-redesign .ds-calculator-intro .glass-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.ds-calculator-intro .glass-kicker span { padding-inline: 3px; }
+.desun-redesign .ds-calculator-hero-result, .desun-redesign .ds-calculator-metric {
+  border: 1px solid var(--glass-edge);
+  border-top-color: var(--rim);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 var(--rim);
+  background: var(--glass-fill);
+}
+.desun-redesign .ds-calculator-hero-result {
+  padding: 10px 15px 13px;
+  margin: 0;
+  min-height: 80px;
+  gap: 1px;
+}
+.desun-redesign .ds-calculator-hero-result span { color: var(--ink-3); }
+.desun-redesign .ds-calculator-hero-result strong { font-size: clamp(28px, 8vw, 34px); font-weight: 560; }
+.desun-redesign .ds-calculator-layout { margin-top: 10px; gap: 11px; }
+.ds-calculator-inputs { min-width: 0; }
+.ds-calculator .ds-calculator-section-heading { align-items: center; padding-inline: 4px; }
+.ds-calculator .ds-calculator-section-heading h2 { font-size: 15px; font-weight: 570; color: var(--accent); }
+.ds-calculator .ds-calculator-section-heading .ds-form-quiet { min-height: 28px; font-size: 11px; padding: 2px 4px; }
+.desun-redesign .ds-calculator-field {
+  padding: 0 4px;
+  border: 0;
+}
+.ds-calculator .ds-calculator-field-head { flex-wrap: nowrap; gap: 6px; }
+.ds-calculator .ds-calculator-field-head label {
+  font-size: clamp(11px, 3.25vw, 14px);
+  font-weight: 530;
+  padding-block: 2px;
+}
+.ds-calculator .ds-calculator-field .ds-form-input {
+  width: auto;
+  max-width: 43%;
+  border-color: transparent;
+  border-radius: 7px;
+  flex: none;
+  padding: 0 3px;
+  box-shadow: none;
+  background: transparent;
+}
+.ds-calculator .ds-calculator-field .ds-form-input:focus-within {
+  border-color: var(--accent);
+  background: var(--glass-fill);
+}
+.ds-calculator .ds-calculator-field .ds-form-input[data-invalid="true"] { border-color: var(--danger); }
+.ds-calculator .ds-calculator-field .ds-form-input :is(input, span) {
+  color: var(--accent);
+  min-height: 0;
+  font-size: 13px;
+  font-weight: 560;
+}
+.ds-calculator .ds-calculator-field .ds-form-input input {
+  width: var(--reading-width);
+  min-width: 0;
+  padding: 5px 0;
+  text-align: end;
+}
+.ds-calculator .ds-calculator-field[data-field="systemLifespan"] .ds-form-input span { text-transform: lowercase; }
+.ds-calculator .ds-calculator-range {
+  --track-direction: to right;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline-offset: 0;
+  margin: 0;
+  height: 20px;
+  background: transparent;
+}
+[dir="rtl"] .ds-calculator .ds-calculator-range { --track-direction: to left; }
+.ds-calculator .ds-calculator-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 4px;
+  background: linear-gradient(var(--track-direction), var(--accent) var(--range-progress), var(--surface-3) var(--range-progress));
+}
+.ds-calculator .ds-calculator-range::-moz-range-track {
+  height: 3px;
+  border-radius: 4px;
+  background: linear-gradient(var(--track-direction), var(--accent) var(--range-progress), var(--surface-3) var(--range-progress));
+}
+.ds-calculator .ds-calculator-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: transparent;
+}
+.ds-calculator .ds-calculator-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.ds-calculator .ds-calculator-range:is(:active,:focus-visible)::-webkit-slider-thumb { background: var(--accent); }
+.ds-calculator .ds-calculator-range:is(:active,:focus-visible)::-moz-range-thumb { background: var(--accent); }
+.ds-calculator .ds-calculator-results dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ds-calculator .ds-calculator-metric { min-height: 65px; padding: 7px 9px; }
+.ds-calculator .ds-calculator-metric dt { font-size: 11px; color: var(--ink-3); }
+.ds-calculator .ds-calculator-metric dd { padding: 0; margin-top: 4px; font-weight: 550; font-size: clamp(16px, 4.55vw, 23px); }
+.ds-calculator .ds-calculator-metric dd small.sr-only { position: absolute; }
+.ds-calculator .ds-calculator-note { color: var(--ink-3); font-size: 11px; margin: 8px 4px 0; }
+.desun-redesign .calculator-consultation {
+  min-height: 46px;
+  justify-content: start;
+  gap: 10px;
+  color: var(--accent);
+  border: 1px solid var(--glass-edge);
+  border-top-color: var(--rim);
+  background: var(--glass-fill);
+}
+[dir="rtl"] .calculator-consultation svg { transform: scaleX(-1); }
+.calculator-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.calculator-presets button {
+  padding: 4px 6px;
+  min-height: 30px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.calculator-presets button[aria-pressed="true"] { color: var(--ink); background: var(--accent-tint); }
+@media (min-width: 800px) {
+  .desun-redesign .ds-calculator { padding-block-start: 24px; }
+  .desun-redesign .ds-calculator-layout { gap: 32px; margin-top: 19px; }
+  .desun-redesign .ds-calculator-field { padding-block: 5px; }
+}
+.ds-calculator .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ds-calculator-assumptions { color: var(--ink-2); font-size: .82rem; }
+.ds-calculator-assumptions summary { cursor: pointer; min-height: 44px; padding-block: 12px; font-weight: 620; }
+.ds-calculator-assumptions ul { padding-inline-start: 20px; line-height: 1.5; }
+.ds-calculator-assumptions li + li { margin-block-start: 6px; }

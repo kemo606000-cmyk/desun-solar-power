@@ -22,7 +22,7 @@ const server = net.createServer(socket => {
   socket.setTimeout(15000, () => socket.destroy());
   socket.on('error', () => socket.destroy());
   socket.on('data', chunk => {
-    pending = Buffer.concat([pending, chunk]);
+    pending = Buffer.concat([pending, Buffer.from(chunk)]);
     while (pending.length >= 7) {
       const length = pending.readUInt16BE(4);
       if (pending.readUInt16BE(2) !== 0 || length < 2 || length > 254) { socket.destroy(); return; }

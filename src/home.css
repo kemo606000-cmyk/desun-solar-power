@@ -252,3 +252,27 @@
 html:lang(ar) .pf-screen :is(.pf-kicker,h1,h2,h3,strong) { letter-spacing: 0; }
 html:lang(ar) .pf-hero h1 { line-height: 1.22; }
 html:lang(zh) .pf-hero h1 { line-height: 1.18; letter-spacing: -.018em; }
+
+.home-contact {
+  display: grid;
+  gap: 14px;
+  padding: 20px 0 8px;
+  border-block-start: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.home-contact h2 {
+  margin: 0 0 5px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.home-contact address { font-style: normal; font-size: .875rem; }
+.home-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  align-items: center;
+}
+.home-contact-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+@media (min-width: 800px) {
+  .home-contact { grid-template-columns: minmax(220px, 1fr) auto; align-items: start; }
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://desun-solar-power.vercel.app/sitemap.xml

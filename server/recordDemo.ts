@@ -4,7 +4,7 @@ import { getMonitorData } from "./monitoring.ts";
 
 export function startDemoRecording() {
   // Never write simulated data in real monitoring mode
-  if (process.env.MONITOR_MODE !== "demo") {
+  if (process.env.MONITOR_MODE?.toLowerCase() !== "demo" || process.env.DEMO_HISTORY_SOURCE !== "recorded") {
     return;
   }
 
@@ -35,6 +35,8 @@ export function startDemoRecording() {
           .from("inverters")
           .select("id")
           .eq("serial_number", "DESUN-DEMO-001")
+          .eq("connection_type", "demo")
+          .eq("brand", "DEMO")
           .single();
 
       if (findError) throw findError;
@@ -61,7 +63,7 @@ export function startDemoRecording() {
 
       if (error) throw error;
 
-      console.log("DESUN demo reading saved");
+
     } catch (error) {
       console.error("Monitoring save failed:", error);
     } finally {

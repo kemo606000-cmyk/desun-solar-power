@@ -9,6 +9,7 @@ export default {
   "Account registration is currently unavailable.": ["تسجيل الحسابات غير متاح حاليًا.", "暂时无法注册账户。"],
   "Email sign-in is currently unavailable.": ["تسجيل الدخول بالبريد الإلكتروني غير متاح حاليًا.", "暂时无法通过邮箱登录。"],
   "Enter a valid email address.": ["أدخل عنوان بريد إلكتروني صالحًا.", "请输入有效的邮箱地址。"],
+  "Enter your password.": ["أدخل كلمة المرور.", "请输入密码。"],
   "Choose a stronger password and try again.": ["اختر كلمة مرور أقوى وحاول مجددًا.", "请设置更强的密码，然后重试。"],
   "Too many attempts. Please wait before trying again.": ["تجاوزت عدد المحاولات المتاح. انتظر قليلًا ثم حاول مجددًا.", "尝试次数过多，请稍后再试。"],
   "Your session changed. Please sign in again.": ["تغيّرت جلسة حسابك. سجّل الدخول مجددًا.", "登录状态已变更，请重新登录。"],
