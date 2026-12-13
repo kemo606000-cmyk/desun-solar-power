@@ -330,7 +330,7 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
             {step > 0 && <button type="button" className="ds-form-secondary" disabled={submitting} onClick={() => go(step - 1)}>
               <IconArrowLeft className="ds-direction" size={16} />{t("Back")}
             </button>}
-            <button type="submit" className="ds-form-primary" disabled={submitting || (step === 5 ? !consent : step < 2 && Object.keys(errorsFor(step, form)).length > 0)}>
+            <button type="submit" className="ds-form-primary" disabled={submitting || (step === 5 ? !consent : Object.keys(errorsFor(step, form)).length > 0)}>
               {t(submitting ? "Submitting…" : step === STEPS.length - 1 ? apiBase ? "Submit request" : "Prepare email draft" : step === 4 ? "Review request" : "Continue")}
               <IconArrowRight className="ds-direction" size={17} />
             </button>

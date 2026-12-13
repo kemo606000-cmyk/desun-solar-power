@@ -474,6 +474,9 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(204).end();
     return;
   }
+  if (req.method === "GET" && req.url === "/api/health") {
+    return sendJson(res, 200, { status: "ok" });
+  }
   if (req.method === "POST" && ["/api/consultations", "/api/leads"].includes(req.url ?? "")) {
     await handleConsultation(req, res, supabaseAdmin, sendJson);
     return;
@@ -596,7 +599,7 @@ if (
         const { data, error } = await supabaseAdmin.auth.getUser(bearer[1]);
         if (error || !data.user) throw new RequestError(401, "Invalid session");
         userId = data.user.id;
-      } else if (process.env.AI_ALLOW_GUESTS !== "true") {
+      } else {
         throw new RequestError(401, "Sign in to use DESUN AI");
       }
       if (!client) throw new RequestError(503, "DESUN AI is unavailable");

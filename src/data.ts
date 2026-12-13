@@ -11,7 +11,7 @@ export const COMPANY = {
   phone: "+20 110 712 0994",
   phoneHref: "+201107120994",
   hours: "Saturday – Thursday · 9:00 – 17:00",
-  support: "24/7",
+  support: "Contact DESUN to confirm availability",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Building+25+Block+80+5th+District+El+Obour+City+Qalyubia+Egypt",
 };

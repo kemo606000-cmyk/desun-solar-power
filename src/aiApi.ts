@@ -42,6 +42,7 @@ export async function askDesunAI(message: string, history: ChatTurn[], options: 
   signal: AbortSignal;
   onDelta?: (text: string) => void;
 }) {
+  if (!options.token) throw new AssistantRequestError(401);
   const response = await fetch(apiUrl("/api/ai"), {
     method: "POST",
     signal: options.signal,

@@ -1,2 +1,2 @@
-// The assistant remains available for a separately approved configuration.
-export const assistantEnabled = import.meta.env.VITE_AI_ENABLED === "true";
+// Show the assistant entry by default; this is not authorization to call the API.
+export const assistantEnabled = import.meta.env.VITE_AI_ENABLED !== "false";

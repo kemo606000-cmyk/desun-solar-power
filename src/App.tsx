@@ -150,6 +150,7 @@ function Shell() {
     else nav.switchTab(id);
   };
   const controls = <>
+    {assistantEnabled && <AIFloatingButton onClick={openAssistant} expanded={assistantOpen}/>}
     <button className="glass-circle" onClick={() => setPreferences(true)} aria-label={t("Language and appearance")} title={t("Language and appearance")}><IconGlobe size={18}/></button>
     <button className="glass-circle" onClick={() => nav.navigate({ name: "notifications" })} aria-label={t("Notifications")}>
       <IconBell size={19}/>{hasUnread && <i className="glass-unread" aria-hidden="true"/>}
@@ -187,7 +188,6 @@ function Shell() {
       </Suspense>
       <SiteFooter/>
     </div>
-    {assistantEnabled && <AIFloatingButton onClick={openAssistant} expanded={assistantOpen}/>}
     {assistantEnabled && assistantMounted && <RouteBoundary message={t("The assistant could not load.")} retry={t("Retry")}>
       <Suspense fallback={assistantOpen ? <span className="sr-only" role="status">{t("Loading…")}</span> : null}>
         <AIAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)}/>

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { askDesunAI, AssistantRequestError } from "./aiApi";
+import { apiBase } from "./apiConfig";
 import { SolarMark } from "./AIFloatingButton";
 import { useAuth } from "./auth";
 import type { ChatTurn } from "./aiEngine";
@@ -71,7 +72,8 @@ export default function AIAssistant({ open, onClose }: { open: boolean; onClose:
   const [messages, setMessages] = useState<Message[]>([]);
   const [typing, setTyping] = useState(false);
   const [draftAnswer, setDraftAnswer] = useState("");
-  const { session } = useAuth();
+  const { session, loading } = useAuth();
+  const canAsk = !!session?.access_token && !!apiBase && !loading;
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -135,7 +137,7 @@ export default function AIAssistant({ open, onClose }: { open: boolean; onClose:
 
   async function ask(value: string, retry = false) {
     const text = value.trim();
-    if (!text || text.length > 1900 || busyRef.current) return;
+    if (!canAsk || !text || text.length > 1900 || busyRef.current) return;
     busyRef.current = true;
     const started = performance.now();
     const version = ++requestVersion.current;
@@ -210,7 +212,7 @@ export default function AIAssistant({ open, onClose }: { open: boolean; onClose:
                 <div className="ai-suggestions">
                   {SUGGESTIONS.map(({ Icon, question }) => (
                     <button type="button" className="ai-suggestion" key={question}
-                      onClick={() => { headingRef.current?.focus(); void ask(t(question)); }}>
+                      disabled={!canAsk} onClick={() => { headingRef.current?.focus(); void ask(t(question)); }}>
                       <span className="suggestion-icon"><Icon size={19} aria-hidden="true" /></span>
                       <span>{t(question)}</span>
                       <IconChevronRight className="suggestion-arrow" size={16} aria-hidden="true" />
@@ -247,9 +249,10 @@ export default function AIAssistant({ open, onClose }: { open: boolean; onClose:
             </div>}
           </div>
 
+          {!canAsk && <p className="ai-privacy" role="status">{loading ? t("Checking your account…") : !apiBase ? t("Assistant service unavailable. Please try again later.") : <><span>{t("Sign in to use DESUN AI")}. </span><a href="#/account" onClick={close}>{t("Sign in")}</a></>}</p>}
           <p className="ai-privacy">{t("Messages are processed by a third-party AI provider. Avoid sharing account details or private information.")}</p>
           <form className="desun-ai-composer" onSubmit={event => { event.preventDefault(); void ask(input); }}>
-            <textarea rows={1} dir="auto" value={input} maxLength={1900} aria-label={t("Message to DESUN AI")}
+            <textarea rows={1} dir="auto" disabled={!canAsk} value={input} maxLength={1900} aria-label={t("Message to DESUN AI")}
               onChange={event => setInput(event.target.value)} placeholder={t("Ask DESUN AI…")}
               onKeyDown={event => {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -257,7 +260,7 @@ export default function AIAssistant({ open, onClose }: { open: boolean; onClose:
                   if (!typing) event.currentTarget.form?.requestSubmit();
                 }
               }} />
-            <button className="ai-send" type="submit" disabled={typing || !input.trim()} aria-label={t("Send message")}><IconArrowUp size={20}/></button>
+            <button className="ai-send" type="submit" disabled={!canAsk || typing || !input.trim()} aria-label={t("Send message")}><IconArrowUp size={20}/></button>
           </form>
         </div>
     </dialog>

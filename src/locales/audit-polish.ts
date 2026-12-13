@@ -1,4 +1,8 @@
 export default {
+  "Assistant service unavailable. Please try again later.": ["خدمة المساعد غير متاحة حالياً. حاول لاحقاً.", "助手服务暂不可用，请稍后重试。"],
+  "Server demo unavailable. You can retry or switch to the local simulator.": ["عرض السيرفر غير متاح. يمكنك إعادة المحاولة أو الانتقال للمحاكي المحلي.", "服务器演示不可用，请重试或切换到本地模拟器。"],
+  "Add demo system": ["إضافة نظام تجريبي", "添加演示系统"],
+  "Simulate inverter pairing": ["محاكاة ربط الانفرتر", "模拟逆变器配对"],
   "Company information": [
     "بيانات الشركة",
     "公司信息"

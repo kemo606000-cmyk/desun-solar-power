@@ -79,7 +79,7 @@ test("HTTP integration keeps public history synthetic and gates customer, AI and
   const { port } = address;
   const child = spawn(process.execPath, ["--import", "tsx", "server/index.ts"], {
     env: { ...process.env, NODE_ENV: "production", PORT: String(port), MONITOR_MODE: "demo",
-      DEMO_HISTORY_SOURCE: "synthetic", SUPABASE_URL: "", SUPABASE_SECRET_KEY: "", OPENAI_API_KEY: "", AI_ALLOW_GUESTS: "false" },
+      DEMO_HISTORY_SOURCE: "synthetic", SUPABASE_URL: "", SUPABASE_SECRET_KEY: "", OPENAI_API_KEY: "", AI_ALLOW_GUESTS: "true" },
   });
   t.after(() => child.kill());
   const base = `http://127.0.0.1:${port}`;
@@ -101,6 +101,11 @@ test("HTTP integration keeps public history synthetic and gates customer, AI and
   assert.equal(allowed.headers.get("access-control-allow-origin"), "https://desun-solar-power.vercel.app");
   assert.equal(allowed.headers.get("cache-control"), "no-store");
   assert.equal((await request("/api/monitor", { headers: { Origin: "https://example.test" } })).status, 403);
+  const health = await request("/api/health");
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { status: "ok" });
+  assert.equal(health.headers.get("strict-transport-security"), "max-age=31536000");
+  // Even the legacy guest flag cannot authorize a paid AI call.
   const post = (body: unknown) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   assert.equal((await request("/api/ai", post({ message: "Hello" }))).status, 401);
   assert.equal((await request("/api/ai", post({ message: "x".repeat(17_000) }))).status, 413);
