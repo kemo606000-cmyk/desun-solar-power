@@ -1,5 +1,5 @@
 import { useI18n } from "./i18n";
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { IconAlert, IconCheck, IconChevronLeft, IconChevronRight, IconOffline, IconX } from "./icons";
 import { useNav, type Route } from "./nav";
 
@@ -254,9 +254,6 @@ export function SubScreen({
 }: { title: string; sub?: string; children: React.ReactNode; right?: React.ReactNode }) {
   const nav = useNav();
   const { t } = useI18n();
-  useEffect(() => {
-    document.title = `${title} — DESUN Solar Power Egypt`;
-  }, [title]);
   return (
     <div className="screen screen--sub screen-enter">
       <header className={`appbar${typeof window !== "undefined" && window.scrollY > 6 ? " scrolled" : ""}`}>
@@ -264,7 +261,7 @@ export function SubScreen({
           <IconChevronLeft size={22} />
         </button>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 className="appbar-title" style={{ margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <h1 className="appbar-title" style={{ margin: 0, whiteSpace: "normal", overflowWrap: "anywhere" }}>
             {title}
           </h1>
           {sub && <div className="appbar-sub">{sub}</div>}

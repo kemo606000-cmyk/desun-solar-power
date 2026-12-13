@@ -4,13 +4,13 @@ import { apiBase, apiUrl } from "./apiConfig";
 import { useI18n } from "./i18n";
 import {
   IconAlert, IconArrowLeft, IconArrowRight, IconBattery, IconBuilding, IconCheck,
-  IconChevronDown, IconConsult, IconFactory, IconFarm, IconGlobe, IconGrid, IconHome, IconInfo,
+  IconChevronDown, IconConsult, IconFactory, IconFarm, IconGrid, IconHome, IconInfo,
   IconMail, IconPanel, IconShield, IconStreetlight, IconSun, IconVilla,
 } from "./icons";
 import { SubScreen } from "./ui";
 import "./forms.css";
 
-const STEPS = ["Purpose", "Solution", "Bill", "Location", "Contact", "Details"];
+const STEPS = ["Purpose", "Solution", "Bill", "Location", "Contact", "Review"];
 const GOVERNORATES = [
   "Cairo", "Giza", "Qalyubia", "Alexandria", "Minya", "Sharkia", "Dakahlia", "Gharbia",
   "Beheira", "Kafr El Sheikh", "Menoufia", "Fayoum", "Beni Suef", "Asyut", "Sohag", "Qena", "Luxor",
@@ -93,13 +93,13 @@ function TextField({ name, label, placeholder, value, change, error, type = "tex
   const id = `ds-form-${name}`;
   return (
     <div className="ds-form-field">
-      <label htmlFor={id}>{t(label)}</label>
+      <label htmlFor={id}>{t(label)}{["name", "email", "phone", "city", "bill"].includes(name) && <span aria-hidden="true"> *</span>}</label>
       <div className="ds-form-input" data-invalid={!!error}>
         <input id={id} name={name} type={type === "decimal" ? "text" : type}
           inputMode={type} dir={type === "email" || type === "tel" || type === "decimal" ? "ltr" : "auto"}
           value={value} onChange={(e) => change(e.target.value)} autoComplete={autoComplete}
           placeholder={placeholder ? t(placeholder) : undefined}
-          aria-invalid={!!error} aria-describedby={error || hint ? id + "-hint" : undefined} />
+          aria-required={["name", "email", "phone", "city", "bill"].includes(name)} aria-invalid={!!error} aria-describedby={error || hint ? id + "-hint" : undefined} />
         {unit && <span>{t(unit)}</span>}
       </div>
       {error ? <ErrorText id={id + "-hint"} message={error} /> : hint && <p id={id + "-hint"}>{t(hint)}</p>}
@@ -136,12 +136,6 @@ const TITLES = [
   ["Review your request", "Check the details and add anything else our engineers should know."],
 ];
 
-function DisplaySettingsButton() {
-  const { t } = useI18n();
-  return <button type="button" className="iconbtn" aria-label={t("Display settings")}
-    onClick={() => window.dispatchEvent(new Event("desun:preferences"))}><IconGlobe size={19} /></button>;
-}
-
 export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
   const { t, lang } = useI18n();
   const locale = lang === "ar" ? "ar-EG" : lang === "zh" ? "zh-CN" : "en-EG";
@@ -152,6 +146,7 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
   const [submitting, setSubmitting] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState(false);
+  const [consent, setConsent] = useState(false);
   const pending = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusNextStep = useRef(false);
@@ -171,6 +166,8 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
   }, [form.purpose, form.solution, reference]);
 
   const set = (key: keyof Form, value: string) => {
+    setConsent(false);
+    setSubmitError(false);
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined }));
   };
@@ -181,6 +178,7 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
   }
   async function next(e: React.FormEvent) {
     e.preventDefault();
+    if (pending.current || (step === STEPS.length - 1 && !consent)) return;
     const start = step === STEPS.length - 1 ? 0 : step;
     for (let index = start; index <= step; index++) {
       const issues = errorsFor(index, form);
@@ -218,6 +216,7 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
     }
   }
 
+  const reviewSteps: Record<string, number> = { Powering: 0, Solution: 1, "Monthly bill": 2, Governorate: 3, City: 3, "Full name": 4, Phone: 4, Email: 4, Company: 4 };
   const bill = positiveNumber(form.bill);
   const summary = [
     ["Powering", t(form.purpose === "Home" ? "Residential home" : form.purpose)], ["Solution", t(form.solution)],
@@ -239,7 +238,7 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
   if (draftReady) {
     const mailto = `mailto:${COMPANY.email}?subject=${encodeURIComponent(t("Solar consultation request"))}&body=${encodeURIComponent(draft)}`;
     return (
-      <SubScreen title={t("Consultation")} right={<DisplaySettingsButton />}>
+      <SubScreen title={t("Consultation")}>
         <section className="ds-form-shell ds-form-handoff">
           <div className="ds-form-panel">
             <div className="ds-form-symbol"><IconMail size={26} /></div>
@@ -270,7 +269,7 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
     step: (step + 1).toLocaleString(locale), total: STEPS.length.toLocaleString(locale),
   });
   return (
-    <SubScreen title={t("Get a Free Consultation")} right={<DisplaySettingsButton />}>
+    <SubScreen title={t("Get a Free Consultation")}>
       <div className="ds-form-shell">
         <div className="ds-form-progress">
           <div><span>{stepText}</span><strong>{t(STEPS[step])}</strong></div>
@@ -318,28 +317,29 @@ export function ConsultationScreen({ initialStep }: { initialStep?: number }) {
           </>}
           {step === 5 && <>
             <dl className="ds-form-review">
-              {summary.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd><bdi>{value}</bdi></dd></div>)}
+              {summary.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd><bdi>{value}</bdi><button type="button" disabled={submitting} className="ds-form-quiet review-edit" onClick={() => go(reviewSteps[key] ?? 0)}>{t("Edit")}</button></dd></div>)}
             </dl>
             <div className="ds-form-field">
               <label htmlFor="ds-details">{t("Additional information (optional)")}</label>
-              <textarea id="ds-details" dir="auto" value={form.details} onChange={(e) => set("details", e.target.value)}
+              <textarea id="ds-details" dir="auto" value={form.details} disabled={submitting} onChange={(e) => set("details", e.target.value)}
                 placeholder={t("Roof area, shading, equipment, or project timeline…")} rows={4} />
             </div>
+            <label className="consultation-consent"><input type="checkbox" checked={consent} disabled={submitting} onChange={e => {setConsent(e.target.checked); setSubmitError(false);}}/><span>{t("I agree that DESUN may use these details to respond to my consultation request.")} <a href="#/privacy" target="_blank" rel="noopener noreferrer">{t("Privacy Policy")}</a></span></label>
           </>}
           <div className="ds-form-actions">
-            {step > 0 && <button type="button" className="ds-form-secondary" onClick={() => go(step - 1)}>
+            {step > 0 && <button type="button" className="ds-form-secondary" disabled={submitting} onClick={() => go(step - 1)}>
               <IconArrowLeft className="ds-direction" size={16} />{t("Back")}
             </button>}
-            <button type="submit" className="ds-form-primary" disabled={submitting}>
+            <button type="submit" className="ds-form-primary" disabled={submitting || (step === 5 ? !consent : step < 2 && Object.keys(errorsFor(step, form)).length > 0)}>
               {t(submitting ? "Submitting…" : step === STEPS.length - 1 ? apiBase ? "Submit request" : "Prepare email draft" : step === 4 ? "Review request" : "Continue")}
               <IconArrowRight className="ds-direction" size={17} />
             </button>
           </div>
         </form>
         {submitError && <div className="ds-form-panel"><p role="alert">{t("Request could not be submitted. Retry or prepare an email draft.")}</p>
-          <button className="ds-form-secondary" type="button" onClick={() => setDraftReady(true)}>{t("Prepare email draft")}</button>
+          <button className="ds-form-secondary" type="button" disabled={!consent || submitting} onClick={() => setDraftReady(true)}>{t("Prepare email draft")}</button>
         </div>}
-        <p className="ds-form-privacy"><IconShield size={16} />{t("You review your email before sharing your details with DESUN.")}</p>
+        <p className="ds-form-privacy"><IconShield size={16} />{t(apiBase ? "Your request is sent to DESUN for follow-up. You can review it before submitting." : "You review your email before sharing your details with DESUN.")}</p>
       </div>
     </SubScreen>
   );
@@ -370,7 +370,7 @@ export function CalculatorScreen() {
     [tariff, size, annualGen, annualSavings, annualGen * 0.572, cost ? cost * size / annualSavings : 0].every(Number.isFinite);
 
   return (
-    <SubScreen title={t("Estimate Your Solar Potential")} sub={t("Preliminary calculator")} right={<DisplaySettingsButton />}>
+    <SubScreen title={t("Estimate Your Solar Potential")} sub={t("Preliminary calculator")} >
       <div className="ds-form-shell">
         <p className="ds-form-notice"><IconInfo size={19} />{t("This is a preliminary estimate. Final system sizing requires a site survey and consumption analysis.")}</p>
         <section className="ds-form-panel">

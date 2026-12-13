@@ -1,25 +1,24 @@
-import { useEffect } from "react";
 import { useI18n } from "./i18n";
 import { IconArrowRight, IconBattery, IconCheck, IconChevronRight, IconMonitorChart, IconPanel, IconPin } from "./icons";
 import { useNav, type Route } from "./nav";
-import { COMPANY } from "./data";
+import { useAuth } from "./auth";
 import { PullToRefresh, useToast } from "./ui";
 import homeHero from "./assets/figma/home-hero.webp";
 import compactHomeHero from "./assets/figma/home-hero-480.webp";
 import "./home.css";
 
 const actions = [
-  { title: "Solar Systems", icon: IconPanel, route: { name: "solution", id: "on-grid" } },
+  { title: "Solar Systems", icon: IconPanel, route: { name: "solutions" } },
   { title: "Energy Storage", icon: IconBattery, route: { name: "solution", id: "energy-storage" } },
 ] satisfies { title: string; icon: typeof IconPanel; route: Route }[];
 
-const reasons = ["Local engineering", "End-to-end delivery", "24/7 support", "Proven projects", "Integrated solutions"];
+const reasons = ["Local engineering", "End-to-end delivery", "Proven projects", "Integrated solutions"];
 
 export function HomeScreen({ loading }: { loading: boolean }) {
   const nav = useNav();
   const toast = useToast();
   const { t } = useI18n();
-  useEffect(() => { document.title = t("DESUN Solar Power Egypt"); }, [t]);
+  const { session } = useAuth();
   const refresh = async () => {
     await new Promise(resolve => setTimeout(resolve, 600));
     toast(t("Home updated"));
@@ -42,7 +41,7 @@ export function HomeScreen({ loading }: { loading: boolean }) {
           <div className="home-monitor">
             <div>
               <p className="glass-kicker">DESUN {t("Monitor")}</p>
-              <h2>{t("Your solar system")}</h2>
+              <h2>{t(session ? "Your solar system" : "Explore the monitor demo")}</h2>
               <p>{t("Production, storage and grid flow")}</p>
             </div>
             <button onClick={() => nav.switchTab("monitor")}><IconMonitorChart size={21}/>{t("Open")}</button>
@@ -69,7 +68,7 @@ export function HomeScreen({ loading }: { loading: boolean }) {
           <section className="pf-section">
             <div className="pf-section-head"><h2>{t("Featured project")}</h2><button className="pf-link" onClick={() => nav.switchTab("projects")}>{t("View all")} <IconArrowRight size={15}/></button></div>
             <button className="pf-feature" onClick={() => nav.navigate({ name: "project", id: "plaza-alsalam" })}>
-              <img src="/photos/desun-plaza-al-salam.webp" alt={t("Rooftop solar installation at Plaza Al-Salam Hotel")} loading="lazy"/><div><span className="pf-photo-label"><IconPin size={13}/>{t("Cairo, Egypt")}</span><h3>{t("Plaza Al-Salam Hotel")}</h3><p><bdi>200 kWp</bdi> · {t("On-Grid")}</p><span className="pf-light-link">{t("View case study")} <IconArrowRight size={15}/></span></div>
+              <img src="/photos/desun-plaza-al-salam.webp" alt={t("Rooftop solar installation at Plaza Al-Salam Hotel")} loading="lazy"/><div><span className="pf-photo-label"><IconPin size={13}/>{t("Cairo, Egypt")}</span><h3>{t("Plaza Al-Salam Hotel")}</h3><p>{t("On-Grid")}</p><span className="pf-light-link">{t("View case study")} <IconArrowRight size={15}/></span></div>
             </button>
           </section>
           <section className="pf-section pf-savings-section">
@@ -79,19 +78,7 @@ export function HomeScreen({ loading }: { loading: boolean }) {
         </div>
 
         <section className="pf-section pf-why"><div><h2>{t("Why DESUN?")}</h2><p>{t("A long-term partner for a brighter Egypt.")}</p></div><ul>{reasons.map(reason => <li key={reason}><IconCheck size={16}/>{t(reason)}</li>)}</ul></section>
-        <footer className="home-contact">
-          <div>
-            <h2>{t(COMPANY.name)}</h2>
-            <address>{t(COMPANY.office[0])}</address>
-          </div>
-          <div className="home-contact-links">
-            <a href={`tel:${COMPANY.phoneHref}`}><bdi>{COMPANY.phone}</bdi></a>
-            <a href={`mailto:${COMPANY.email}`}><bdi>{COMPANY.email}</bdi></a>
-            <a href="#/contact">{t("Contact")}</a>
-            <a href="#/privacy">{t("Privacy Policy")}</a>
-            <a href="#/terms">{t("Terms & Conditions")}</a>
-          </div>
-        </footer>
+
       </div>
     </PullToRefresh>
   );

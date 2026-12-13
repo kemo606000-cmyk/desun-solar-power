@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useNav } from "./nav";
 import { useI18n, type Translate } from "./i18n";
 import { IconArrowRight, IconRefresh } from "./icons";
@@ -44,7 +44,7 @@ const FIELDS: Record<FieldKey, FieldConfig> = {
     unit: "EGP",
     min: 1,
     max: 10000000,
-    step: 1000,
+    step: 1,
     defaultValue: 200000,
   },
   systemLifespan: {
@@ -106,9 +106,6 @@ export function SolarCalculatorScreen() {
   const compact = new Intl.NumberFormat(locale, { notation: "compact" });
   const hasError = (Object.keys(drafts) as FieldKey[]).some(key => parseManualValue(drafts[key]!, FIELDS[key]) === null);
 
-  useEffect(() => {
-    document.title = t("Solar savings calculator") + " — DESUN Solar Power Egypt";
-  }, [t]);
 
   const results = useMemo(() => {
     return estimateSolarSavings(values);
@@ -186,6 +183,7 @@ export function SolarCalculatorScreen() {
               value={values[key]} style={{ "--range-progress": `${position}%` } as CSSProperties}
               onChange={event => { clearDraft(key); setValue(key, Number(event.target.value)); }}
               aria-label={t("{field} slider", { field: t(field.label) })} aria-valuetext={number(values[key]) + " " + t(field.unit)} />
+            <div className="calc-range-limits" aria-hidden="true"><bdi>{min}</bdi><bdi>{max}</bdi></div>
             {error && <p className="ds-form-error" role="alert" id={fieldId + "-error"}>{t("Enter a number from {min} to {max}.", { min, max })}</p>}
           </div>;
         })}
@@ -204,6 +202,7 @@ export function SolarCalculatorScreen() {
                 <small className="sr-only">{t(help)}</small>
               </dd>
             </div>)}</dl>
+          <p className="calc-disclosure">{t("Illustrative estimate, not a quotation. Assumes {rate}% annual electricity price growth; excludes maintenance, financing, degradation and system losses.", { rate: number(values.annualBillIncrease) })}</p>
           <details className="ds-calculator-assumptions">
             <summary>{t("How the estimate is calculated")}</summary>
             <ul>

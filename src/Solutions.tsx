@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Art } from "./art";
-import { PROJECTS, SOLUTIONS, SOLUTION_CATEGORIES } from "./data";
+import { COMPANY, PROJECTS, SOLUTIONS, SOLUTION_CATEGORIES } from "./data";
 import { useI18n } from "./i18n";
 import { IconArrowRight, IconCheck, IconChevronRight, IconPin, IconSearch, IconX, IconMail } from "./icons";
 import { SubScreen, EmptyState, useToast, SectionHead } from "./ui";
@@ -44,16 +44,12 @@ export function SolutionsScreen() {
     const labels = [s.title, s.short, s.category, ...s.applications, ...(card ? [card.for, card.get, card.does] : [])];
     return labels.some(localizedMatch) || industries.some(i => i.ids.includes(s.id) && [i.title, i.sub].some(localizedMatch));
   });
-  const reset = () => { setCat("All"); setQ(""); setShowAll(false); };
+  const reset = () => { setCat("All"); setQ(""); setShowAll(false); window.scrollTo(0, 0); };
   const focusSearch = () => { input.current?.focus(); input.current?.scrollIntoView({block:"center"}); };
-  useEffect(() => { document.title = t("Solar solutions") + " — " + t("DESUN Solar Power Egypt"); }, [t]);
 
   return (
     <div className="screen pf-screen">
-      <header className="pf-head">
-        <div className="pf-head-actions"><button className="pf-icon pf-back" type="button" aria-label={t("Back to home")} onClick={() => nav.switchTab("home")}><IconChevronRight size={20}/></button><strong className="pf-head-title">{t("Solar solutions")}</strong></div>
-        <span className="pf-country"><IconPin size={14}/>{t("Egypt")}</span>
-      </header>
+
       <section className="pf-hero pf-sol-hero">
         <img className="pf-hero-photo" src="/photos/solutions-hero.webp" alt={t("Solar panels in a DESUN installation")} fetchPriority="high"/>
         <div className="pf-hero-copy"><p className="pf-kicker">{t("Solar solutions")}</p><h1>{t("Built for a brighter Egypt")}</h1><p>{t("Complete solar and energy solutions for homes, businesses and industries across Egypt.")}</p><button className="pf-primary" onClick={focusSearch}>{t("Find your solution")} <IconArrowRight size={17}/></button></div>
@@ -90,7 +86,6 @@ export function SolutionDetailScreen({ id }: { id: string }) {
   const toast = useToast();
   const { t } = useI18n();
   const s = SOLUTIONS.find(s => s.id === id);
-  useEffect(() => { if(s) document.title = t(s.title) + " — " + t("DESUN Solar Power Egypt"); }, [s,t]);
   if (!s) return <SubScreen title={t("Solution")}><EmptyState icon={<IconSearch size={22}/>} title={t("Solution not found")} sub={t("This solution is no longer available.")} actionLabel={t("Back to solutions")} onAction={() => nav.switchTab("solutions")}/></SubScreen>;
 
   const related = PROJECTS.filter(p => s.projectIds.includes(p.id));
@@ -105,7 +100,7 @@ export function SolutionDetailScreen({ id }: { id: string }) {
       <Block title={t("Applications")}><div className="pf-badges">{s.applications.map(a => <span key={a}>{t(a)}</span>)}</div></Block>
       <Block title={t("Why DESUN?")}><p>{t("Every DESUN system is engineered, documented and monitored by our own team — from the first site survey through commissioning and long-term operation & maintenance.")}</p></Block>
       {related.length > 0 && <Block title={t("Related projects")}><div className="pf-related">{related.map(p => <button key={p.id} onClick={() => nav.navigate({name:"project",id:p.id})}>{p.image ? <img src={p.image} alt="" loading="lazy"/> : <Art variant={p.art}/>}<strong>{t(p.name)}</strong><small><IconPin size={13}/>{t(p.location)}</small></button>)}</div></Block>}
-      <div className="pf-actions"><button className="pf-primary" onClick={() => nav.navigate({name:"consultation"})}>{t("Request consultation")}</button><button className="pf-secondary" onClick={() => {window.location.href = "mailto:desun.solar.eg@gmail.com?subject=" + encodeURIComponent(t("Inquiry about {solution}", {solution:t(s.title)})); toast(t("Opening your mail app…"));}}><IconMail size={16}/>{t("Contact DESUN")}</button></div>
+      <div className="pf-actions"><button className="pf-primary" onClick={() => nav.navigate({name:"consultation"})}>{t("Request consultation")}</button><button className="pf-secondary" onClick={() => {window.location.href = `mailto:${COMPANY.email}?subject=` + encodeURIComponent(t("Inquiry about {solution}", {solution:t(s.title)})); toast(t("Opening your mail app…"));}}><IconMail size={16}/>{t("Contact DESUN")}</button></div>
     </div>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { assistantEnabled } from "./featureFlags";
 import { useState } from "react";
 import { useI18n } from "./i18n";
 import { useNotifications } from "./notifications";
@@ -47,7 +48,7 @@ export function MoreScreen() {
       <div className="more-directory">
         <RowItem title={t("Customer account")} sub={loading ? t("Checking session…") : session?.user.email || t("Access your DESUN solar systems")} onClick={() => nav.navigate({ name: "account" })} />
         <RowItem title={t("Display settings")} sub={t("Language and appearance")} onClick={() => window.dispatchEvent(new Event("desun:preferences"))} />
-        <RowItem title={t("DESUN Assistant")} sub={t("Explore solar concepts and readings")} onClick={() => window.dispatchEvent(new Event("desun:assistant"))} />
+        {assistantEnabled && <RowItem title={t("DESUN Assistant")} sub={t("Explore solar concepts and readings")} onClick={() => window.dispatchEvent(new Event("desun:assistant"))} />}
         <RowItem title={t("Consultation")} sub={t("Free engineering assessment")} onClick={() => nav.navigate({ name: "consultation" })} />
         <RowItem title={t("About DESUN")} sub={t("Our story since 2009")} onClick={() => nav.navigate({ name: "about" })} />
         <RowItem title={t("Contact Us")} sub={t("Office, email, phone and directions")} onClick={() => nav.navigate({ name: "contact" })} />
@@ -103,14 +104,6 @@ export function AboutScreen() {
         <h2 className="t-h2" style={{ fontSize: 19 }}>{t("From Shenzhen to Egypt")}</h2>
         <p className="t-body mt-3">{t("DESUN began in 2009 as a solar technology manufacturer in Shenzhen and grew into a global engineering and supply organization. In 2025, DESUN Solar Power Egypt was established to bring that manufacturing-grade discipline to projects across Egypt — for homes, businesses, industry and government.")}</p>
         <p className="t-body mt-3">{t("We are an engineering company first. Feasibility studies, yield simulation, technical documentation, installation, monitoring and long-term O&M are all delivered by our own team.")}</p>
-      </div>
-
-      <div className="hpad mt-6">
-        <div className="trust-row more-trust" style={{ borderRadius: "var(--r-lg)", border: "1px solid var(--line)" }}>
-          <div className="trust-cell"><div className="tv">{t("26k+")}</div><div className="tl">{t("m² Factory")}</div></div>
-          <div className="trust-cell"><div className="tv">{t("700+")}</div><div className="tl">{t("Staff")}</div></div>
-          <div className="trust-cell"><div className="tv">{t("700MW+")}</div><div className="tl">{t("Annual Output")}</div></div>
-        </div>
       </div>
 
       <div className="hpad mt-6">
@@ -229,9 +222,6 @@ export function ContactScreen() {
   const { t } = useI18n();
   return (
     <SubScreen title={t("Contact Us")} sub={t("DESUN Solar Power · Egypt")}>
-      <div className="hpad mt-3">
-        <img className="more-sub-photo" src="/photos/Plaza-obour-project.webp" alt={t("Solar installation in Obour City")} loading="lazy" decoding="async" />
-      </div>
 
       <div className="hpad mt-4">
         <div className="card contact-card">
@@ -246,14 +236,14 @@ export function ContactScreen() {
             <span className="ci"><IconMail size={18} /></span>
             <div>
               <div className="ck">{t("Email")}</div>
-              <div className="cv"><bdi>{COMPANY.email}</bdi></div>
+              <div className="cv"><a href={`mailto:${COMPANY.email}`}><bdi>{COMPANY.email}</bdi></a></div>
             </div>
           </div>
           <div className="contact-line">
             <span className="ci"><IconPhone size={18} /></span>
             <div>
               <div className="ck">{t("Phone")}</div>
-              <div className="cv"><bdi dir="ltr">{COMPANY.phone}</bdi></div>
+              <div className="cv"><a href={`tel:${COMPANY.phoneHref}`}><bdi dir="ltr">{COMPANY.phone}</bdi></a></div>
             </div>
           </div>
           <div className="contact-line">
@@ -261,7 +251,6 @@ export function ContactScreen() {
             <div>
               <div className="ck">{t("Working Hours")}</div>
               <div className="cv">{t("Sat–Thu · 9:00–17:00")}</div>
-              <div className="cv" style={{ color: "var(--accent)", fontWeight: 600 }}>{t("Support: 24/7")}</div>
             </div>
           </div>
         </div>
@@ -420,6 +409,9 @@ export function PrivacyScreen() {
       sections={[
         ["What we collect", "When you request a consultation, DESUN collects the details you provide: project type, location, contact information and any additional site information you choose to share."],
         ["How it is used", "Your details are used by the DESUN engineering team to prepare and deliver your consultation. They are not sold or shared with third parties for marketing."],
+        ["Accounts and local storage", "Account email, profile and system information are used for sign-in and access to your systems. Browser storage keeps session and display preferences and may retain consultation choices."],
+        ["Service providers", "Hosting and database providers process information to operate this application. If the AI assistant is enabled, messages may be sent to an external AI provider; do not include private or account information in chat."],
+        ["Retention", "For information about retention and requests relating to your data, contact DESUN at {email}."],
         ["Monitoring data", "System performance data in Monitor is used to operate and maintain your solar system. Demonstration data is labeled separately."],
         ["Your rights", "You may request access to, correction of, or deletion of your personal data by contacting our office."],
         ["Contact", "Questions about privacy can be sent to {email}."],
@@ -437,7 +429,7 @@ export function TermsScreen() {
         ["Scope", "This application provides information about DESUN Solar Power Egypt services and tools for requesting consultations and estimating solar potential."],
         ["Estimates", "Calculator outputs are preliminary estimates. The public demo shows simulated monitoring data. They do not constitute engineering deliverables, warranties or price quotations."],
         ["Consultations", "Submitting a consultation request does not create a contractual obligation. Engineering proposals are issued separately after site assessment."],
-        ["Intellectual property", "Company names, project references and content in this application are the property of DESUN Solar Power Egypt."],
+        ["Intellectual property", "Third-party names, logos and trademarks belong to their respective owners."],
         ["Contact", "Questions about these terms can be sent to {email}."],
       ]}
     />

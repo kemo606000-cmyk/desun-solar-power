@@ -8,12 +8,12 @@ export const COMPANY = {
   name: "DESUN Solar Power Egypt",
   office: ["Obour City, 5th District, Block 80, Building 25"],
   email: "info@desuneg.org",
-  phone: "+20 11 07120994",
+  phone: "+20 110 712 0994",
   phoneHref: "+201107120994",
   hours: "Saturday – Thursday · 9:00 – 17:00",
   support: "24/7",
   mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=5th+District+El+Obour+City+Qalyubia+Governorate+Egypt",
+    "https://www.google.com/maps/search/?api=1&query=Building+25+Block+80+5th+District+El+Obour+City+Qalyubia+Egypt",
 };
 
 /* ------------------------------------------------------------------ */
@@ -310,7 +310,7 @@ export const SOLUTIONS: Solution[] = [
       { k: "Cleaning", v: "Scheduled programs" },
       { k: "Diagnostics", v: "Thermographic inspection" },
       { k: "Inverters", v: "Servicing & updates" },
-      { k: "Support", v: "24/7" },
+      { k: "Support", v: "Contact DESUN" },
       { k: "Suitable for", v: "All system types" },
     ],
     applications: ["Rooftop plants", "Ground-mount plants", "Street lighting fleets", "Storage systems"],
@@ -594,20 +594,20 @@ export const TIMELINE = [
     year: "Manufacturing",
     title: "Scaled production capability",
     body: "A dedicated manufacturing base with the capacity to serve utility, commercial and residential programs worldwide.",
-    facts: ["26,000+ m² factory area", "700+ staff", "700 MW+ annual output"],
+    facts: [],
     major: false,
   },
   {
     year: "Global",
     title: "PV modules shipped worldwide",
-    body: "More than one hundred million PV modules supplied to projects across multiple continents.",
-    facts: ["100M+ PV modules supplied"],
+    body: "PV modules supplied to projects across multiple regions.",
+    facts: [],
     major: false,
   },
   {
     year: "Expansion",
     title: "International operations",
-    body: "DESUN extends its engineering and supply operations across three continents.",
+    body: "DESUN extends its engineering and supply operations across multiple regions.",
     facts: ["China", "Malaysia", "Indonesia", "Europe", "America", "UK", "Japan", "Korea", "Middle East", "Africa"],
     major: false,
   },

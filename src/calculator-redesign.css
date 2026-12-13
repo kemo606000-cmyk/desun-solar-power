@@ -54,12 +54,12 @@
 .ds-calculator .ds-calculator-field .ds-form-input {
   width: auto;
   max-width: 43%;
-  border-color: transparent;
+  border-color: var(--line);
   border-radius: 7px;
   flex: none;
   padding: 0 3px;
   box-shadow: none;
-  background: transparent;
+  background: var(--surface);
 }
 .ds-calculator .ds-calculator-field .ds-form-input:focus-within {
   border-color: var(--accent);
@@ -92,29 +92,30 @@
 }
 [dir="rtl"] .ds-calculator .ds-calculator-range { --track-direction: to left; }
 .ds-calculator .ds-calculator-range::-webkit-slider-runnable-track {
-  height: 3px;
+  height: 5px;
   border-radius: 4px;
   background: linear-gradient(var(--track-direction), var(--accent) var(--range-progress), var(--surface-3) var(--range-progress));
 }
 .ds-calculator .ds-calculator-range::-moz-range-track {
-  height: 3px;
+  height: 5px;
   border-radius: 4px;
   background: linear-gradient(var(--track-direction), var(--accent) var(--range-progress), var(--surface-3) var(--range-progress));
 }
 .ds-calculator .ds-calculator-range::-webkit-slider-thumb {
   appearance: none;
-  width: 12px;
-  height: 12px;
-  margin-top: -4.5px;
+  width: 18px;
+  height: 18px;
+  margin-top: -6.5px;
+  border: 2px solid var(--surface);
   border-radius: 50%;
-  background: transparent;
+  background: var(--accent);
 }
 .ds-calculator .ds-calculator-range::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--surface);
   border-radius: 50%;
-  background: transparent;
+  background: var(--accent);
 }
 .ds-calculator .ds-calculator-range:is(:active,:focus-visible)::-webkit-slider-thumb { background: var(--accent); }
 .ds-calculator .ds-calculator-range:is(:active,:focus-visible)::-moz-range-thumb { background: var(--accent); }

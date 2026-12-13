@@ -1,0 +1,24 @@
+/* Small, scoped corrections; keep the existing Liquid Glass design. */
+.site-contact { margin: 24px auto 0; width: calc(100% - 36px); max-width: 1150px; }
+.site-contact small { display: block; margin-top: 8px; color: var(--ink-2); }
+.site-contact a { overflow-wrap: anywhere; }
+.desun-redesign .pf-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.desun-redesign .pf-why > *, .desun-redesign .pf-hero-copy, .desun-redesign .pf-detail-intro > div { min-width: 0; }
+.desun-redesign .pf-detail-intro h1, .desun-redesign .pf-hero-copy h1 { overflow-wrap: anywhere; text-wrap: balance; }
+.desun-redesign .pf-detail .pf-back svg { transform: scaleX(-1); }
+[dir="rtl"] .desun-redesign .pf-detail .pf-back svg { transform: none; }
+.glass-sheet { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.prefs-choice-body { flex-wrap: wrap; overflow-wrap: anywhere; }
+.prefs-choice input:checked + .prefs-choice-body { outline: 2px solid var(--accent); outline-offset: -2px; color: var(--ink); }
+.ds-calculator .ds-calculator-field .ds-form-input { border-color: var(--line); background: var(--surface); }
+.ds-calculator .ds-calculator-field .ds-form-input input { color: var(--ink); }
+.ds-calculator .ds-calculator-range { min-height: 28px; }
+.ds-calculator .calc-range-limits { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); }
+.ds-calculator .calc-disclosure { font-size: 12px; line-height: 1.55; color: var(--ink-2); margin: 10px 0; }
+.consultation-consent { display: flex; align-items: flex-start; gap: 10px; color: var(--ink); font-size: 14px; line-height: 1.5; margin-block: 12px; }
+.consultation-consent input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+.consultation-consent a { color: var(--accent); text-decoration: underline; }
+.ds-form-review dd { min-width: 0; overflow-wrap: anywhere; }
+.review-edit { display: inline-flex; margin-inline-start: 8px; text-decoration: underline; }
+.desun-redesign .ds-form-heading h1 { overflow-wrap: anywhere; }
+.desun-redesign .da-password button { z-index: 1; align-self: center; justify-self: end; }

@@ -1,8 +1,11 @@
+import { SiteFooter } from "./SiteFooter";
+import { assistantEnabled } from "./featureFlags";
+import { PROJECTS, SOLUTIONS } from "./data";
 import { RouteBoundary } from "./RouteBoundary";
 import { BrandIntro, PaperFold } from "./components/desun-polish/Polish";
 import NavigationGlass from "./components/desun-liquid-glass/NavigationGlass";
 import { RadialOrbit } from "./components/desun-liquid-glass/RadialOrbit";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { NavProvider, useNav } from "./nav";
 import { EmptyState, SubScreen, ToastProvider } from "./ui";
 import { HomeScreen } from "./Home";
@@ -95,7 +98,7 @@ function Shell() {
   const [preferences, setPreferences] = useState(false);
   const [assistantMounted, setAssistantMounted] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
-  const openAssistant = () => { setAssistantMounted(true); setAssistantOpen(true); };
+  const openAssistant = () => { if (assistantEnabled) { setAssistantMounted(true); setAssistantOpen(true); } };
   useEffect(() => {
     window.addEventListener("desun:assistant", openAssistant);
     return () => window.removeEventListener("desun:assistant", openAssistant);
@@ -126,11 +129,20 @@ function Shell() {
     };
   }, [nav]);
 
-  const { items } = useNotifications();
-  const hasUnread = items.some(item => item.unread);
+  const { items, accountInbox } = useNotifications();
+  const hasUnread = accountInbox && items.some(item => item.unread);
   const active = nav.route.name === "monitor-section" ? nav.route.section : nav.route.name;
   const monitorActive = active === "monitor" || active === "analytics" || active === "devices" || active === "alerts";
-  const showTabbar = !["consultation", "not-found"].includes(nav.route.name);
+  const showTabbar = true;
+  useLayoutEffect(() => {
+    const route = nav.route;
+    const labels = { home: "", solutions: "Solar solutions", projects: "Projects", monitor: "Monitor", more: "More", account: "Customer account", "energy-flow": "Energy flow", consultation: "Consultation", calculator: "Solar savings calculator", notifications: "Notifications", about: "About DESUN", partners: "Partners", contact: "Contact Us", services: "Our Services", privacy: "Privacy Policy", terms: "Terms", "not-found": "Page not found" };
+    const label = route.name === "monitor-section" ? ({ analytics: "Analytics", devices: "Devices", alerts: "Alerts" }[route.section])
+      : route.name === "solution" ? SOLUTIONS.find(s => s.id === route.id)?.title ?? "Solution"
+      : route.name === "project" ? PROJECTS.find(p => p.id === route.id)?.name ?? "Project"
+      : labels[route.name];
+    document.title = label ? `${t(label)} — ${t("DESUN Solar Power Egypt")}` : t("DESUN Solar Power Egypt");
+  }, [nav.route, t]);
   const monitorRoute = monitorActive ? "monitor" : nav.route.name;
   const openTab = (id: (typeof MOBILE_TABS | typeof DESKTOP_TABS)[number]["id"]) => {
     if (id === "analytics" || id === "devices") nav.navigate({ name: "monitor-section", section: id });
@@ -173,9 +185,10 @@ function Shell() {
           <div className="desun-route-enter"><Router/></div>
         </RouteBoundary>
       </Suspense>
+      <SiteFooter/>
     </div>
-    <AIFloatingButton onClick={openAssistant} expanded={assistantOpen}/>
-    {assistantMounted && <RouteBoundary message={t("The assistant could not load.")} retry={t("Retry")}>
+    {assistantEnabled && <AIFloatingButton onClick={openAssistant} expanded={assistantOpen}/>}
+    {assistantEnabled && assistantMounted && <RouteBoundary message={t("The assistant could not load.")} retry={t("Retry")}>
       <Suspense fallback={assistantOpen ? <span className="sr-only" role="status">{t("Loading…")}</span> : null}>
         <AIAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)}/>
       </Suspense>
